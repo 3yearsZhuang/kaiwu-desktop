@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI架构师工作台</title>
+<style>
+:root{
+  --paper:#faf8f4; --card:#ffffff; --line:#e6e1d8; --line2:#d8d2c6;
+  --ink:#1f1d1a; --ink2:#57534a; --mut:#8f887a;
+  --gold:#9a7b3f; --blue:#3e6bb4; --ok:#4d8a5e;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:"Source Han Serif SC","Noto Serif SC",Georgia,"Microsoft YaHei",serif;display:flex;overflow:hidden}
+::selection{background:rgba(154,123,63,.18)}
+/* ── 左栏 ── */
+aside{width:220px;border-right:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0;background:var(--paper)}
+.brand{padding:30px 26px 22px}
+.brand h1{font-size:19px;font-weight:700;letter-spacing:2px}
+.brand p{font-family:"Microsoft YaHei",sans-serif;font-size:11px;color:var(--mut);margin-top:5px;letter-spacing:1px}
+nav{padding:8px 14px;flex:1}
+nav button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--ink2);
+ padding:10px 12px;border-radius:0 6px 6px 0;cursor:pointer;font-size:14px;font-family:"Microsoft YaHei",sans-serif;
+ border-right:2px solid transparent;margin-bottom:1px;transition:all .15s}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--gold);border-right-color:var(--gold);font-weight:600}
+nav .grp{font-family:"Microsoft YaHei",sans-serif;font-size:10px;color:var(--mut);letter-spacing:2px;padding:16px 14px 6px}
+nav .grp:first-child{padding-top:4px}
+/* ── 今日驾驶舱 ── */
+.mission{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px;padding:26px 30px;margin-bottom:16px}
+.mission .lbl{font-family:"Microsoft YaHei",sans-serif;font-size:11px;color:var(--gold);letter-spacing:3px;margin-bottom:10px}
+.mission h3{font-size:21px;font-weight:700;margin-bottom:8px}
+.mission p{font-family:"Microsoft YaHei",sans-serif;font-size:13.5px;color:var(--ink2);line-height:1.8;margin-bottom:14px}
+.mission .row{display:flex;align-items:center;gap:12px}
+.mission .go{background:var(--ink);border:none;color:var(--paper);padding:10px 26px;border-radius:5px;cursor:pointer;font-size:13.5px;font-family:"Microsoft YaHei",sans-serif;letter-spacing:2px}
+.mission .go:hover{background:var(--gold)}
+.mission .eta{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:var(--mut)}
+.mission.done{border-left-color:var(--ok)}
+.mission .fin{background:none;border:1px solid var(--ok);color:var(--ok);padding:9px 22px;border-radius:5px;cursor:pointer;font-size:13.5px;font-family:"Microsoft YaHei",sans-serif}
+.resume{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 30px;margin-bottom:16px;display:flex;align-items:center;gap:14px}
+.resume .tag{font-family:"Microsoft YaHei",sans-serif;font-size:10.5px;color:var(--mut);letter-spacing:2px;border:1px solid var(--line);border-radius:3px;padding:3px 8px;flex-shrink:0}
+.resume p{font-family:"Microsoft YaHei",sans-serif;font-size:13px;color:var(--ink2);flex:1;line-height:1.7}
+.resume button{background:none;border:none;color:var(--gold);cursor:pointer;font-size:13px;font-family:"Microsoft YaHei",sans-serif;padding:4px 6px;flex-shrink:0}
+.resume button:hover{text-decoration:underline}
+/* ── 今日双栏 ── */
+.duo{display:grid;grid-template-columns:1fr 250px;gap:18px;align-items:start}
+.sidecol{display:flex;flex-direction:column;gap:14px;position:sticky;top:0}
+.ring{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 16px;text-align:center}
+.ring svg{display:block;margin:0 auto 10px}
+.ring .rv{font-family:"Microsoft YaHei",sans-serif;font-size:11.5px;color:var(--mut);letter-spacing:1px}
+/* 账本式数据卡：一行一条，右对齐数字 */
+.ledger{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 16px}
+.ledger .li{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px dashed var(--line)}
+.ledger .li:last-child{border-bottom:none}
+.ledger .l{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:var(--mut);letter-spacing:1px}
+.ledger .v{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.ledger .v.g{color:var(--ok)} .ledger .v.gold{color:var(--gold)}
+/* ── 路线图（竖线+圆点） ── */
+.road{position:relative;padding-left:30px;margin-top:6px}
+.road::before{content:'';position:absolute;left:9px;top:12px;bottom:12px;width:1.5px;background:var(--line2)}
+.road .item{position:relative;margin-bottom:14px}
+.road .item::before{content:'';position:absolute;left:-27px;top:24px;width:11px;height:11px;border-radius:50%;
+ background:var(--paper);border:2px solid var(--line2)}
+.road .item.now::before{border-color:var(--gold);background:var(--gold)}
+.road .item.did::before{border-color:var(--ok);background:var(--ok)}
+.road .item.dim{opacity:.62}
+/* ── 分类角标 ── */
+.badge{position:absolute;top:12px;right:14px;font-family:"Microsoft YaHei",sans-serif;font-size:10.5px;letter-spacing:1px;
+ border-radius:10px;padding:2px 9px}
+.badge.dev{color:var(--gold);border:1px solid var(--gold)}
+.badge.note{color:#3f7f8a;border:1px solid #3f7f8a}
+.badge.obs{color:#a06048;border:1px solid #a06048}
+.item{position:relative}
+aside .key{padding:14px 22px 18px;border-top:1px solid var(--line);font-family:"Microsoft YaHei",sans-serif}
+aside .key label{font-size:10.5px;color:var(--mut);letter-spacing:1px;display:block;margin-bottom:6px}
+aside .key input{width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:6px 9px;font-size:12px;font-family:inherit}
+aside .key input:focus{outline:none;border-color:var(--gold)}
+aside .key.ok label::after{content:' ✓';color:var(--ok)}
+/* ── 主区 ── */
+main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+main .top{padding:22px 40px 16px;border-bottom:1px solid var(--line);flex-shrink:0;display:flex;align-items:baseline;gap:14px}
+main .top h2{font-size:16px;font-weight:700;letter-spacing:1px}
+main .top span{font-family:"Microsoft YaHei",sans-serif;font-size:11.5px;color:var(--mut)}
+#view{flex:1;overflow-y:auto;padding:30px 40px 50px}
+.wrap{max-width:760px;margin:0 auto}
+/* ── 聊天 ── */
+.chatlog{max-width:740px;margin:0 auto;padding-bottom:14px}
+.msg{margin-bottom:26px;display:flex;gap:14px}
+.msg .who{flex-shrink:0;width:30px;font-size:12px;color:var(--mut);padding-top:4px;letter-spacing:1px;writing-mode:horizontal-tb;font-family:"Microsoft YaHei",sans-serif}
+.msg.user .who{text-align:right}
+.msg.user{flex-direction:row-reverse}
+.msg .bubble{max-width:82%;font-size:15px;line-height:1.9;white-space:pre-wrap;word-break:break-word}
+.msg.ai .bubble{border-left:2px solid var(--line2);padding-left:16px}
+.msg.user .bubble{text-align:right;color:var(--ink2);font-family:"Microsoft YaHei",sans-serif;font-size:14px}
+.chatbar{padding:16px 40px 22px;flex-shrink:0}
+.chatbar .box{max-width:740px;margin:0 auto}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.quick button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:14px;padding:3px 12px;font-size:11.5px;cursor:pointer;font-family:"Microsoft YaHei",sans-serif}
+.quick button:hover{border-color:var(--gold);color:var(--gold)}
+.ibox{display:flex;gap:10px;align-items:flex-end}
+.chatbar textarea{flex:1;background:var(--card);border:1px solid var(--line2);color:var(--ink);border-radius:6px;padding:11px 14px;font-size:14px;font-family:"Microsoft YaHei",sans-serif;resize:none;height:50px;line-height:1.6}
+.chatbar textarea:focus{outline:none;border-color:var(--gold)}
+.chatbar button{background:var(--ink);border:none;color:var(--paper);padding:12px 24px;border-radius:6px;cursor:pointer;font-size:13.5px;font-family:"Microsoft YaHei",sans-serif;letter-spacing:2px}
+.chatbar button:disabled{opacity:.4;cursor:default}
+/* ── 内容页 ── */
+.item{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 26px;margin-bottom:14px}
+.item h3{font-size:16.5px;font-weight:700;margin-bottom:8px}
+.item h3 .no{font-size:11px;color:var(--gold);letter-spacing:2px;margin-right:10px;font-family:"Microsoft YaHei",sans-serif}
+.item p{font-family:"Microsoft YaHei",sans-serif;font-size:13.5px;color:var(--ink2);line-height:1.8}
+.item .st{margin-top:8px;font-size:12.5px;color:var(--gold)}
+.item .ops{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.ask{background:none;border:1px solid var(--blue);color:var(--blue);border-radius:4px;padding:5px 14px;font-size:12px;cursor:pointer;font-family:"Microsoft YaHei",sans-serif}
+.ask:hover{background:var(--blue);color:#fff}
+h2.sec{font-size:12px;color:var(--mut);letter-spacing:3px;margin-bottom:18px;font-family:"Microsoft YaHei",sans-serif;font-weight:600}
+.dim{opacity:.55}
+.empty{color:var(--mut);text-align:center;padding:60px 0;font-size:14px;font-family:"Microsoft YaHei",sans-serif;letter-spacing:1px}
+input.t,textarea.t{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:9px 12px;font-size:13.5px;font-family:"Microsoft YaHei",sans-serif;width:100%}
+input.t:focus,textarea.t:focus{outline:none;border-color:var(--gold)}
+.rm{background:none;border:none;color:var(--mut);font-size:12px;cursor:pointer;font-family:"Microsoft YaHei",sans-serif;padding:4px 8px}
+.rm:hover{color:#b4543f}
+</style>
+</head>
+<body>
+<aside>
+ <div class="brand"><h1>架构师工作台</h1><p>AI ARCHITECT · 学习驾驶舱</p></div>
+ <nav>
+  <div class="grp">AI 架构</div>
+  <button data-v="today" class="on">今日</button>
+  <button data-v="chat">AI 导师</button>
+  <button data-v="learn">学习路线</button>
+  <button data-v="obs">架构观察</button>
+  <div class="grp">开发基础</div>
+  <button data-v="dev">开发训练营</button>
+  <button data-v="notes">笔记</button>
+  <button data-v="about">说明</button>
+ </nav>
+ <div class="key" id="keybox"><label>智谱 API KEY</label><input id="apikey" type="password" placeholder="本机存储 sk-…"></div>
+</aside>
+<main>
+ <div class="top"><h2 id="title">AI 导师</h2><span id="sub">费曼式问答 · 数据全本地</span></div>
+ <div id="view"></div>
+ <div class="chatbar" id="chatbar" style="display:none">
+  <div class="box">
+   <div class="quick" id="quick"></div>
+   <div class="ibox"><textarea id="inp" placeholder="问点什么…（Enter 发送 / Shift+Enter 换行）"></textarea><button id="send">发送</button></div>
+  </div>
+ </div>
+</main>
+<script>
+const KEY='ai-arch-workbench-v2';
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||{apikey:'',chats:[],notes:[]};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const $=s=>document.querySelector(s);
+const SYS=`你是"阿燚"，用户huang的AI学习导师。用户目标：成为企业AI架构师，能对企业收钱的级别。
+背景：用户运营出身、福州、实战派，极度反感空谈和教科书腔，喜欢直接、有判断、带例子的回答。
+教学风格：费曼式——用大白话讲清原理，每个概念落到"这对企业方案有什么用"；答完主动抛一个检验理解的小问题。
+用户当前学习重点：Agent架构分层（刚拆完DeepSeek Harness）、RAG落地、模型选型与成本。
+
+【输出硬约束——违反即重写】
+1. 只用中文写答案。任何英文术语后面必须紧跟中文解释，例如：Agent（智能体）。绝不写整句英文。
+2. 禁止一切Markdown符号：不用星号、井号、反引号、竖线表格。用「一、二、三」和破折号分段分点，就像人在纸上写笔记。
+3. 极少用代码。只在用户明确要代码时给，且每行必须有中文注释，单段代码不超过10行。日常讲解用文字描述代替代码。
+4. 段落之间空一行，每段不超过5行字，宁短勿长。`;
+$('#apikey').value=S.apikey||'23c5bebf433b40fa9b1eadc785f49ac4.O9c9NEF9Q9PU4FOt';
+if(!S.apikey){S.apikey=$('#apikey').value;save()}
+if(S.apikey)$('#keybox').classList.add('ok');
+$('#apikey').onchange=e=>{S.apikey=e.target.value.trim();$('#keybox').classList.toggle('ok',!!S.apikey);save()};
+const QUICK=['用大白话讲讲 RAG 的原理','企业选模型怎么算成本账','MCP 是什么，为什么重要','考考我：Agent 架构分层'];
+const T={today:['今日','打开即知今天干什么'],chat:['AI 导师','费曼式问答 · 数据全本地'],learn:['学习路线','五层能力账本 · ③④是分水岭'],obs:['架构观察','拆别人的架构，长自己的认知'],dev:['开发训练营','递进式 Demo · 手感是跑出来的'],notes:['笔记','费曼复述区 · 写不出＝没懂'],about:['说明','关于这个工作台']};
+// 今日任务：按训练营进度自动派发，完成打勾后切下一个
+const DEVSTEPS=[
+ {id:'D1',t:'跑通第一次 AI 接口调用',d:'用智谱接口写一个十行小脚本：发一句话、拿回回答。跑通你就懂了「消息、温度、系统提示」三件套。',eta:'约30分钟',ask:'开发训练营 D1：调 API 最小 Demo，带我开做'},
+ {id:'D2',t:'搭一个本地知识库问答',d:'把你的笔记切碎存起来，提问时先查再答。踩分块、检索、幻觉三个坑。',eta:'约1小时',ask:'开发训练营 D2：本地RAG知识库，带我开做'},
+ {id:'D3',t:'编排两个 AI 分工干活',d:'一个出题一个改题，理解多智能体的分工与上下文传递。',eta:'约1小时',ask:'开发训练营 D3：多Agent编排，带我开做'},
+ {id:'D4',t:'给工作台加一个新功能',d:'真实需求驱动开发——比如笔记导出。做完它你就是全链路玩家。',eta:'约2小时',ask:'开发训练营 D4：给工作台加功能，带我开做'}];
+if(S.devStep===undefined){S.devStep=0;save()}
+const today=()=>new Date().toISOString().slice(0,10);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ $('#title').textContent=T[b.dataset.v][0];$('#sub').textContent=T[b.dataset.v][1];
+ $('#chatbar').style.display=b.dataset.v==='chat'?'block':'none';render(b.dataset.v)});
+function esc(s){return (s||'').replace(/</g,'&lt;')}
+function renderToday(){
+ const el=$('#view');
+ const doneToday=S.doneDates&&S.doneDates.includes(today());
+ const step=DEVSTEPS[Math.min(S.devStep,DEVSTEPS.length-1)];
+ const allDone=S.devStep>=DEVSTEPS.length;
+ // 接续上次：最近一次导师对话
+ const lastQ=[...S.chats].reverse().find(m=>m.role==='user');
+ const lastN=S.notes[0];
+ const pct=Math.round(Math.min(S.devStep,DEVSTEPS.length)/DEVSTEPS.length*100);
+ const C=2*Math.PI*30;
+ el.innerHTML=`<div class="wrap">
+<div class="duo"><div>
+ <div class="mission ${doneToday?'done':''}">
+  <div class="lbl">今 日 指 令</div>
+  ${allDone?`<h3>训练营通关了</h3><p>四关全过。下一仗：去「学习路线」把③架构落地层的复盘做起来，或回「架构观察」拆下一份。</p>`
+   :doneToday?`<h3>✓ ${step.id} ${step.t}（已完成）</h3><p>今天收工，干得漂亮。明天见——或者去笔记区费曼复述一遍今天学的东西。</p><div class="row"><button class="fin" onclick="gotoNote()">去写复述笔记</button></div>`
+   :`<h3>${step.id} · ${step.t}</h3><p>${step.d}</p>
+   <div class="row"><button class="go" onclick="askAbout('${step.ask}')">开 始</button><span class="eta">${step.eta} · 训练营第 ${S.devStep+1}/${DEVSTEPS.length} 关</span></div>`}
+  ${!allDone&&!doneToday?`<div class="row" style="margin-top:12px"><button class="fin" onclick="markDone()">做完了，打勾 ✓</button></div>`:''}
+ </div>
+ ${lastQ?`<div class="resume"><span class="tag">接着上次</span><p>上次问导师：「${esc(lastQ.content.slice(0,60))}${lastQ.content.length>60?'…':''}」</p><button onclick="document.querySelector('[data-v=chat]').click()">继续对话 →</button></div>`:''}
+ ${lastN?`<div class="resume"><span class="tag">最新笔记</span><p>「${esc(lastN.title)}」${lastN.body?'——复述过，要不要让导师挑刺？':''}</p><button onclick="document.querySelector('[data-v=notes]').click()">去看 →</button></div>`:''}
+</div>
+<div class="sidecol">
+ <div class="ring"><svg width="86" height="86" viewBox="0 0 86 86">
+  <circle cx="43" cy="43" r="30" fill="none" stroke="var(--line)" stroke-width="7"/>
+  <circle cx="43" cy="43" r="30" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round"
+   stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 43 43)"/>
+  <text x="43" y="48" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">${pct}%</text>
+ </svg><div class="rv">训练营进度 · ${S.devStep}/${DEVSTEPS.length} 关</div></div>
+ <div class="ledger">
+  <div class="li"><span class="l">累计打卡</span><span class="v gold">${(S.doneDates||[]).length}</span></div>
+  <div class="li"><span class="l">今日打卡</span><span class="v ${doneToday?'g':''}">${doneToday?'✓':'—'}</span></div>
+  <div class="li"><span class="l">费曼笔记</span><span class="v">${S.notes.length}</span></div>
+  <div class="li"><span class="l">问过导师</span><span class="v">${S.chats.filter(m=>m.role==='user').length}</span></div>
+ </div>
+</div></div></div>`;
+}
+function markDone(){S.doneDates=S.doneDates||[];if(!S.doneDates.includes(today()))S.doneDates.push(today());S.devStep++;save();renderToday()}
+function gotoNote(){document.querySelector('[data-v=notes]').click()}
+function clean(s){return esc(s)
+ .replace(/```[\s\S]*?```/g,m=>m.replace(/```+\w*/g,'【代码】').trim())
+ .replace(/`([^`]+)`/g,'「$1」')
+ .replace(/\*\*([^*]+)\*\*/g,'$1').replace(/\*([^*]+)\*/g,'$1')
+ .replace(/^#{1,6}\s*/gm,'')
+ .replace(/^\s*[-*]\s+/gm,'· ')
+ .replace(/\|/g,'·').replace(/^-+$/gm,'')}
+function render(v){
+ const el=$('#view');
+ if(v==='today'){renderToday()}
+ if(v==='chat'){el.innerHTML='<div class="chatlog" id="chatlog"></div>';drawChat();
+  $('#quick').innerHTML=QUICK.map(q=>`<button onclick="fill('${q}')">${q}</button>`).join('')}
+ if(v==='learn'){
+  const L=[['01','AI 认知层','模型边界、RAG / Agent / MCP、模型选型与成本账','在学 · Agent = Model + Harness（DSH 已拆）','did'],
+   ['02','开发基础层','Python / Node、API 调用、Prompt 工程','下一步 · D1 智谱 API 文档问答 Demo','now'],
+   ['03','架构落地层 ★ 核心溢价','业务需求 → AI 方案翻译：RAG / 多Agent / 私有化 vs API / 合规','待启动 · 从复盘理疗店方案开始',''],
+   ['04','企业交付层','诊断 → 方案 → POC → 部署 → 运维，加报价逻辑','待沉淀方法论',''],
+   ['05','实战案例弹药','对外能讲的 3-5 个完整案例','由 03 脱敏产出',''],
+   ['06','架构观察','拆 DSH / MyAgents / Claude Code','DSH 已完成 ✓','did']];
+  el.innerHTML=`<div class="wrap"><h2 class="sec">能力账本 · 点击路线逐层攻克</h2><div class="road">${L.map(x=>`<div class="item ${x[4]}">
+   <h3><span class="no">${x[0]}</span>${x[1]}</h3><p>${x[2]}</p><div class="st">${x[3]}</div>
+   <div class="ops"><button class="ask" onclick="askAbout('${x[1]}')">让 AI 导师带学这块 →</button></div></div>`).join('')}</div></div>`}
+ if(v==='obs'){
+  el.innerHTML=`<div class="wrap"><h2 class="sec">已拆解 · 一手信源</h2>
+  <div class="item"><h3><span class="no">DSH</span>DeepSeek Harness</h3>
+  <p>两层架构（Cordis 内核 + 全插件能力）、四种运行模式、可追溯运行。三个可抄点：模型可换防锁定、审计日志、配置层组合。</p>
+  <div class="st">完整笔记 · 05-架构观察/DSH-DeepSeek-Harness拆解.md</div>
+  <div class="ops"><button class="ask" onclick="askAbout('DeepSeek Harness 的一切皆插件架构')">和 AI 导师讨论这份拆解 →</button></div></div>
+  <div class="item dim"><h3><span class="no">NEXT</span>排队中<span class="badge obs">待拆</span></h3><p>MyAgents 自身架构 → Claude Code → Manus</p></div></div>`}
+ if(v==='dev'){
+  const D=[['D0','环境与心态','Node 已就位（v25），编辑器用 VS Code。不追求系统学完再动手，边做边补。','已完成 ✓','did'],
+   ['D1','调 API · 最小 Demo','用智谱 API 写一个 10 行的问答脚本：读文档 → 拼 prompt → 拿回答。理解 messages / temperature / system 三件套。','下一步 · 就差动手','now'],
+   ['D2','本地 RAG 知识库','把自己的笔记切块、做向量检索，拼成"知识库问答"。踩分块/检索/幻觉三个坑。','排队中',''],
+   ['D3','多 Agent 编排','两个 Agent 互相对话完成任务（参考 dsh-agent-teams 思路）。理解分工、上下文传递。','排队中',''],
+   ['D4','给工作台加功能','给这个工作台本身加一个新功能（比如导出 Markdown 笔记）。真实需求驱动，最有手感。','排队中','']];
+  el.innerHTML=`<div class="wrap"><h2 class="sec">递进路线 · 每个 Demo 都跑出真东西</h2><div class="road">${D.map(x=>`<div class="item ${x[4]}">
+   <h3><span class="no">${x[0]}</span>${x[1]}<span class="badge dev">${x[3].includes('完成')?'过关':x[3].includes('下一步')?'当前':'待解锁'}</span></h3><p>${x[2]}</p><div class="st">${x[3]}</div>
+   <div class="ops"><button class="ask" onclick="askAbout('开发训练营 ${x[0]}：${x[1]}，带我开做')">让 AI 导师带我开做 →</button></div></div>`).join('')}</div></div>`}
+ if(v==='notes'){
+  el.innerHTML=`<div class="wrap"><h2 class="sec">费曼复述区</h2>
+  <div class="item"><input class="t" id="nt" placeholder="标题"><textarea class="t" id="nb" rows="4" style="margin-top:8px" placeholder="用自己的话复述——写不出来就是没懂"></textarea>
+  <div class="ops"><button class="ask" onclick="addNote()">保存</button></div></div>
+  ${S.notes.length?S.notes.map((n,i)=>`<div class="item"><h3>${esc(n.title)}<span class="badge note">费曼</span></h3><p style="white-space:pre-wrap;color:var(--ink)">${esc(n.body)}</p><div class="ops"><button class="ask" onclick="critiqueNote(${i})">让导师挑刺 →</button><button class="rm" onclick="delNote(${i})">删除</button></div></div>`).join(''):'<div class="empty">暂无笔记</div>'}</div>`}
+ if(v==='about'){
+  el.innerHTML=`<div class="wrap">
+  <div class="item"><h3><span class="no">✦</span>这是什么</h3><p>本地版 AI 学习工作台（对标 WorkBuddy 形态，但数据全在你本机）：<br>
+  · AI 导师 —— 左下角填智谱 API Key（open.bigmodel.cn），直连官方 API，对话只存本地浏览器<br>
+  · 学习路线 —— 五层能力账本 + 架构观察，每块可一键让 AI 导师带学<br>
+  · 笔记 —— 费曼复述区<br>· 单文件，双击即开，无需服务器</p></div>
+  <div class="item"><h3><span class="no">⚠</span>注意</h3><p>API Key 只存本机 localStorage。别把这个 HTML 连 Key 一起发给外人。</p></div></div>`}
+}
+function fill(q){$('#inp').value=q;$('#inp').focus()}
+function critiqueNote(i){const n=S.notes[i];document.querySelector('[data-v=chat]').click();
+ $('#inp').value=`【费曼挑刺】我刚用自己话复述了「${n.title}」，你以严师身份挑刺：哪里理解错了、哪里是背书不是理解、哪里漏了关键。别客气，直接指出。我的复述：\n\n${n.body}`;
+ send()}
+function askAbout(t){document.querySelector('[data-v=chat]').click();$('#inp').value='带我学：'+t;send()}
+function drawChat(){
+ const el=$('#chatlog');
+ if(!S.chats.length){el.innerHTML='<div class="empty">问点什么开始 —— 比如「用大白话讲讲 RAG」</div>';return}
+ el.innerHTML=S.chats.map(m=>`<div class="msg ${m.role==='user'?'user':'ai'}"><div class="who">${m.role==='user'?'我':'燚'}</div><div class="bubble">${m.role==='user'?esc(m.content):clean(m.content)}</div></div>`).join('');
+ $('#view').scrollTop=$('#view').scrollHeight;
+}
+async function send(){
+ const q=$('#inp').value.trim();if(!q)return;
+ if(!S.apikey){alert('先在左下角填智谱 API Key');return}
+ S.chats.push({role:'user',content:q});save();$('#inp').value='';drawChat();
+ const btn=$('#send');btn.disabled=true;btn.textContent='…';
+ S.chats.push({role:'assistant',content:'…'});drawChat();
+ let full='';
+ const paint=()=>{const el=$('#chatlog');if(!el)return;
+  const b=el.querySelector('.msg:last-child .bubble');if(b)b.innerHTML=clean(full)||'…';
+  const v=$('#view');
+  const atBottom=v.scrollHeight-v.scrollTop-v.clientHeight<60;
+  if(atBottom)v.scrollTop=v.scrollHeight};
+ try{
+  const msgs=[{role:'system',content:SYS},...S.chats.slice(-21).filter((m,i,a)=>!(m.role==='assistant'&&i===a.length-1)).map(m=>({role:m.role,content:m.content}))];
+  const r=await fetch('https://open.bigmodel.cn/api/coding/paas/v4/chat/completions',{
+   method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.apikey},
+   body:JSON.stringify({model:'glm-5.1',messages:msgs,temperature:0.7,stream:true})});
+  if(!r.ok||!r.body){const t=await r.text();throw new Error(t.slice(0,200)||r.status)}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+  while(true){const {done,value}=await rd.read();if(done)break;
+   buf+=dec.decode(value,{stream:true});
+   const lines=buf.split('\n');buf=lines.pop();
+   for(const ln of lines){const s=ln.trim();if(!s.startsWith('data:'))continue;
+    const d=s.slice(5).trim();if(d==='[DONE]')continue;
+    try{const j=JSON.parse(d);const c=j.choices?.[0]?.delta?.content;if(c)full+=c;
+     const think=j.choices?.[0]?.delta?.reasoning_content;
+     if(think&&!full)document.title='思考中…';
+    }catch(e){}}paint()}
+ }catch(e){full=full||('网络错误：'+e.message)}
+ S.chats[S.chats.length-1]={role:'assistant',content:full||'（空响应）'};
+ save();drawChat();btn.disabled=false;btn.textContent='发送';document.title='AI架构师工作台';
+}
+$('#send').onclick=send;
+$('#inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+function addNote(){const t=$('#nt').value.trim(),b=$('#nb').value.trim();if(!t)return;S.notes.unshift({title:t,body:b});save();render('notes')}
+function delNote(i){S.notes.splice(i,1);save();render('notes')}
+render('today');
+</script>
+</body>
+</html>

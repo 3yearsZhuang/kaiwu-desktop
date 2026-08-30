@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 快速上手指南</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif; color: #1a1a1a; background: #f8f8f8; line-height: 1.8; }
+
+  /* Cover */
+  .cover {
+    text-align: center; padding: 100px 40px 70px;
+    background: linear-gradient(135deg, #0f0f0f 0%, #1a1a2e 50%, #16213e 100%);
+    color: white; position: relative; overflow: hidden;
+  }
+  .cover::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 70%, rgba(232,93,38,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 70% 30%, rgba(59,130,246,0.1) 0%, transparent 50%);
+  }
+  .cover h1 { font-size: 48px; font-weight: 700; margin-bottom: 8px; position: relative; }
+  .cover .subtitle { font-size: 22px; font-weight: 400; opacity: 0.85; margin-bottom: 20px; position: relative; }
+  .cover .tagline { font-size: 16px; opacity: 0.6; position: relative; }
+  .cover .version { font-size: 13px; opacity: 0.4; margin-top: 30px; position: relative; }
+
+  /* TOC */
+  .toc { max-width: 820px; margin: 40px auto; padding: 36px 40px; background: white; border-radius: 12px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+  .toc h2 { font-size: 24px; color: #E85D26; margin-bottom: 20px; }
+  .toc ol { list-style: none; counter-reset: toc; }
+  .toc ol li { counter-increment: toc; padding: 10px 0; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; }
+  .toc ol li:last-child { border: none; }
+  .toc ol li::before { content: counter(toc); font-size: 14px; font-weight: 700; color: #E85D26; min-width: 28px; height: 28px; background: #FFF3ED; border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-right: 14px; flex-shrink: 0; }
+  .toc a { color: #1a1a1a; text-decoration: none; font-size: 16px; font-weight: 500; }
+  .toc a:hover { color: #E85D26; }
+
+  /* Main */
+  .content { max-width: 820px; margin: 0 auto; padding: 0 24px 80px; }
+  .section { margin-top: 56px; }
+  .section h2 { font-size: 28px; color: #1a1a1a; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 3px solid #E85D26; }
+  .section h3 { font-size: 22px; color: #1a1a1a; margin: 32px 0 14px; }
+  .section h4 { font-size: 18px; color: #333; margin: 24px 0 10px; }
+  .section p { font-size: 15px; margin: 10px 0; color: #444; }
+  .section ul, .section ol { margin: 10px 0 10px 24px; }
+  .section li { font-size: 15px; margin: 5px 0; color: #444; }
+
+  /* Steps */
+  .step { display: flex; align-items: flex-start; margin: 12px 0 12px 0; }
+  .step-num { background: #E85D26; color: white; font-size: 13px; font-weight: 700; min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; margin-top: 3px; flex-shrink: 0; }
+  .step-text { font-size: 15px; color: #333; }
+
+  /* Screenshot placeholder */
+  .screenshot { text-align: center; margin: 20px 0; padding: 40px 20px; background: #f0f0f0; border-radius: 8px; border: 2px dashed #ddd; }
+  .screenshot .caption { font-size: 13px; color: #999; margin-top: 8px; }
+
+  /* Callout boxes */
+  .tip { background: #f0fdf4; border-left: 4px solid #22c55e; padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0; }
+  .tip .tip-title { font-weight: 700; color: #16a34a; font-size: 14px; }
+  .tip p { font-size: 14px; color: #555; margin-top: 3px; }
+
+  .warn { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0; }
+  .warn .warn-title { font-weight: 700; color: #d97706; font-size: 14px; }
+  .warn p { font-size: 14px; color: #555; margin-top: 3px; }
+
+  .fire { background: #FFF3ED; border-left: 4px solid #E85D26; padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0; }
+  .fire .fire-title { font-weight: 700; color: #E85D26; font-size: 14px; }
+  .fire p { font-size: 14px; color: #555; margin-top: 3px; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  th { background: #1a1a1a; color: white; padding: 10px 14px; text-align: left; font-weight: 600; font-size: 13px; }
+  td { padding: 10px 14px; border-bottom: 1px solid #e5e5e5; }
+  tr:hover td { background: #fafafa; }
+
+  /* Scene card */
+  .scene-card { background: white; border-radius: 12px; padding: 24px 28px; margin: 20px 0; border: 1px solid #e5e5e5; }
+  .scene-card h4 { font-size: 17px; color: #E85D26; margin: 0 0 10px; }
+  .scene-card .scene-tag { display: inline-block; background: #FFF3ED; color: #E85D26; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 4px; margin-bottom: 8px; }
+  .scene-card p { font-size: 14px; color: #555; margin: 6px 0; }
+
+  /* Compare */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .compare-card { background: white; border-radius: 10px; padding: 20px; border: 1px solid #e5e5e5; }
+  .compare-card.before { border-top: 3px solid #999; }
+  .compare-card.after { border-top: 3px solid #E85D26; }
+  .compare-card h5 { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .compare-card.before h5 { color: #999; }
+  .compare-card.after h5 { color: #E85D26; }
+  .compare-card p { font-size: 14px; color: #555; margin: 4px 0; }
+
+  /* Shortcut grid */
+  .shortcut-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 16px 0; }
+  .shortcut-item { background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e5e5e5; }
+  .shortcut-item .cmd { font-family: monospace; font-size: 15px; font-weight: 700; color: #E85D26; margin-bottom: 4px; }
+  .shortcut-item .desc { font-size: 13px; color: #777; }
+
+  /* FAQ */
+  .faq-item { margin: 14px 0; padding: 16px 20px; background: white; border-radius: 8px; border: 1px solid #e5e5e5; }
+  .faq-q { font-weight: 700; font-size: 15px; color: #1a1a1a; margin-bottom: 6px; }
+  .faq-a { font-size: 14px; color: #666; }
+
+  /* CTA */
+  .cta { text-align: center; padding: 40px; margin: 40px 0; background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%); border-radius: 12px; color: white; }
+  .cta h3 { font-size: 24px; margin-bottom: 12px; }
+  .cta p { font-size: 15px; opacity: 0.8; }
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER ==================== -->
+<div class="cover">
+  <h1>Agent 快速上手指南</h1>
+  <div class="subtitle">从安装到能干活，30 分钟搞定</div>
+  <div class="tagline">不是聊天工具，是住在电脑里的 AI 员工</div>
+  <div class="version">MoneyAI Agent · 适用 v0.2.20+</div>
+</div>
+
+<!-- ==================== TOC ==================== -->
+<div class="toc">
+  <h2>目 录</h2>
+  <ol>
+    <li><a href="#s0">先说重点：这不是 ChatGPT</a></li>
+    <li><a href="#s-story">我用了几个月的真实感受</a></li>
+    <li><a href="#s1">安装与配置</a></li>
+    <li><a href="#s2">基础操作：对话、文件、模型</a></li>
+    <li><a href="#s3">进阶操作：技能、工具、自动化</a></li>
+    <li><a href="#s4">5 个真实场景：照着做一遍就会了</a></li>
+    <li><a href="#s5">常见问题</a></li>
+  </ol>
+</div>
+
+<div class="content">
+
+<!-- ==================== 0. 先说重点 ==================== -->
+<div class="section" id="s0">
+<h2>一、先说重点：这不是 ChatGPT</h2>
+
+<p>如果你用过 ChatGPT、豆包、Kimi，你可能觉得"这不就是聊天机器人吗"。</p>
+<p><strong>不是。</strong></p>
+
+<p>区别在哪？</p>
+
+<div class="compare">
+  <div class="compare-card before">
+    <h5>ChatGPT / 豆包 / Kimi</h5>
+    <p>你问它答，像搜索引擎</p>
+    <p>每次打开都从零开始，不认识你</p>
+    <p>只能聊天，不能碰你电脑上的文件</p>
+    <p>关掉网页就没了</p>
+  </div>
+  <div class="compare-card after">
+    <h5>MoneyAI Agent</h5>
+    <p>你给任务，它替你干活</p>
+    <p>用越久越懂你，记住你的风格和习惯</p>
+    <p>能读写文件、操作浏览器、搜索资料</p>
+    <p>你睡觉的时候它还在自动干活</p>
+  </div>
+</div>
+
+<p>一句话：<strong>ChatGPT 是你问它答，Agent 是它替你干活。</strong></p>
+
+<p>它能做什么？举几个实际的例子：</p>
+
+<table>
+  <tr><th>场景</th><th>你说什么</th><th>它做什么</th></tr>
+  <tr><td>写文案</td><td>"帮我写一篇小红书种草文，推一款手工线香"</td><td>直接出图文并茂的文案，带标题和标签</td></tr>
+  <tr><td>分析客户</td><td>"分析这个客户的官网，出一份竞品分析"</td><td>自动搜索+整理+出报告，存成文件</td></tr>
+  <tr><td>处理表格</td><td>"把这个 Excel 里的数据画个趋势图"</td><td>读取文件 → 分析数据 → 生成图表</td></tr>
+  <tr><td>做PPT</td><td>"做一个 10 页的产品介绍"</td><td>生成完整的演示文稿文件</td></tr>
+  <tr><td>自动化</td><td>"每天早上 9 点帮我汇总行业新闻"</td><td>设好之后自动执行，不用你管</td></tr>
+</table>
+
+</div>
+
+<!-- ==================== 心得 ==================== -->
+<div class="section" id="s-story">
+<h2>二、我用了几个月的真实感受</h2>
+
+<p>以下不是产品介绍，是我自己用了几个月之后的真实体会。</p>
+
+<div class="scene-card">
+  <div class="scene-tag">感受一</div>
+  <h4>用了一周之后，我回不去 ChatGPT 了</h4>
+  <p>刚开始我也觉得"这不就是 ChatGPT 换个壳吗"。用了几天之后发现完全不是一回事。</p>
+  <p>最大的区别是<strong>它认识我</strong>。我用了一个月之后，它知道我的客户是谁、我的写作风格是什么、我上次被纠正过什么错误。ChatGPT 每次打开都是从零开始，跟新来的实习生一样——你每次都要重新教它你是谁。</p>
+  <p>Agent 不一样。它有<strong>持久记忆</strong>，你跟它聊过的东西它都记得。用得越久，它越懂你。现在我跟它说事，不用每次从头解释背景，它已经知道了。</p>
+  <p><strong>这种东西看不见摸不着，但用惯了之后真的回不去。</strong></p>
+</div>
+
+<div class="scene-card">
+  <div class="scene-tag">感受二</div>
+  <h4>以前是我教 AI 怎么答，现在是它帮我干活</h4>
+  <p>用 ChatGPT 的感觉是：我写一段提示词，它回一段内容。我要不断地追问、调整、补充。本质上还是我在干活，AI 只是辅助。</p>
+  <p>用 Agent 的感觉完全不一样。我丢一个任务过去——比如"帮我分析这个客户的需求，出一份完整的方案"——它会<strong>自己拆解任务</strong>，搜索资料、分析数据、写方案、存文件，最后把成品交给我。</p>
+  <p>我给它做过训练营课件、客户定制方案、PPT、竞品分析、小红书策略……这些活以前每个都要花半天，现在丢给它10分钟出初稿。</p>
+  <p><strong>它不是一个回答问题的工具，是一个替你干活的员工。</strong></p>
+</div>
+
+<div class="scene-card">
+  <div class="scene-tag">感受三</div>
+  <h4>我睡觉的时候它还在干活</h4>
+  <p>这个功能刚开始我没当回事，用了之后才发现真的很爽。</p>
+  <p>我设了定时任务——每天早上它自动帮我搜行业新闻、整理重点推给我。我设了记忆维护——它在我不用的时候自动整理知识库、清理过期信息。</p>
+  <p>相当于我有了一个<strong>24小时不休息的助理</strong>。我早上打开电脑，它已经把该准备的东西准备好了。</p>
+  <p>ChatGPT 关掉网页就没了。Agent 是一直在那，一直在跑，一直在帮你。</p>
+</div>
+
+<div class="scene-card">
+  <div class="scene-tag">感受四</div>
+  <h4>技能不是花架子，是真的有方法论</h4>
+  <p>Agent 有个技能系统，里面 200 多个技能。刚开始我觉得"这不就是插件吗"。</p>
+  <p>用了之后才发现不一样——<strong>每个技能背后是一套完整的方法论</strong>。比如商业诊断，它不是随便给你几个建议，是按照一套五步法框架来拆解你的生意。写文案也是，不是随便出几段话，是按内容制造五步法来走——选题、素材、Brief、分发、复盘。</p>
+  <p>相当于你不只是买了个 AI，还买了一个<strong>各行业的方法论库</strong>。这些方法论自己在网上不一定找得到，更不会有人帮你整理好直接能用。</p>
+</div>
+
+<div class="scene-card">
+  <div class="scene-tag">感受五</div>
+  <h4>多窗口同时干活，效率直接翻倍</h4>
+  <p>我可以同时开好几个对话窗口，每个干不同的事。一个让它写方案，一个让它分析数据，一个让它查资料。同时进行，互不影响。</p>
+  <p>以前用 ChatGPT，只能一个一个来，问完这个切那个，上下文全丢了。Agent 每个窗口都是独立的，各自记住各自的，不串。</p>
+  <p><strong>一个人干三个人的活，不是因为你更拼了，是因为你有三个AI在同时帮你干。</strong></p>
+</div>
+
+<div class="fire">
+  <div class="fire-title">总结一句话</div>
+  <p>ChatGPT 是你问它答——<strong>你还在干活</strong>。Agent 是它替你干——<strong>你只需要说你要什么</strong>。而且它认识你、记得你、越来越懂你，你睡觉它还在干活。用过之后你会发现，这东西跟聊天机器人真的不是一个物种。</p>
+</div>
+
+</div>
+
+<!-- ==================== 1. 安装与配置 ==================== -->
+<div class="section" id="s1">
+<h2>三、安装与配置</h2>
+
+<h3>3.1 下载安装</h3>
+
+<h4>Windows</h4>
+<div class="step"><div class="step-num">1</div><div class="step-text">打开官网 <strong>myagents.io</strong>，下载 .msi 安装包</div></div>
+<div class="step"><div class="step-num">2</div><div class="step-text">双击安装包，一路下一步</div></div>
+<div class="step"><div class="step-num">3</div><div class="step-text">从桌面快捷方式或开始菜单启动</div></div>
+
+<h4>macOS</h4>
+<div class="step"><div class="step-num">1</div><div class="step-text">打开官网 <strong>myagents.io</strong>，下载 .dmg 安装包</div></div>
+<div class="step"><div class="step-num">2</div><div class="step-text">双击打开 .dmg，把应用图标拖进 Applications 文件夹</div></div>
+<div class="step"><div class="step-num">3</div><div class="step-text">首次打开需要<strong>右键点击</strong>图标 → 选择"打开"</div></div>
+
+<div class="tip">
+  <div class="tip-title">安装完后打不开？</div>
+  <p>Windows：检查是否被杀毒软件拦截，加入白名单。macOS：右键打开，不要双击。</p>
+</div>
+
+<h3>3.2 第一步：配置模型（必须做）</h3>
+
+<p>Agent 本身不带 AI 大脑，需要连接一个 AI 模型才能工作。<strong>装完第一件事就是配模型。</strong></p>
+
+<div class="fire">
+  <div class="fire-title">新手推荐：直接用 DeepSeek</div>
+  <p>注册简单、国内直连、价格便宜（5 块钱够用很久）。其他模型后面随时可以加。</p>
+</div>
+
+<h4>配置步骤（以 DeepSeek 为例）</h4>
+
+<div class="step"><div class="step-num">1</div><div class="step-text">打开 <strong>platform.deepseek.com</strong>，注册账号</div></div>
+<div class="step"><div class="step-num">2</div><div class="step-text">进入"API Keys"页面 → 点击"创建 API Key"</div></div>
+<div class="step"><div class="step-num">3</div><div class="step-text">复制生成的 Key（只显示一次，粘贴到记事本保存好）</div></div>
+<div class="step"><div class="step-num">4</div><div class="step-text">打开 Agent → 点击左下角<strong>齿轮图标</strong>（设置）</div></div>
+<div class="step"><div class="step-num">5</div><div class="step-text">找到"模型供应商" → 选择 <strong>DeepSeek</strong></div></div>
+<div class="step"><div class="step-num">6</div><div class="step-text">把 API Key 粘贴进去 → 点击<strong>"验证"</strong></div></div>
+<div class="step"><div class="step-num">7</div><div class="step-text">显示"连接成功"就 OK 了</div></div>
+
+<div class="warn">
+  <div class="warn-title">验证失败？三个最常见原因</div>
+  <p>① API Key 复制不完整（开头结尾漏了字符）② 账户余额不足（去 platform.deepseek.com 充值）③ 网络问题（公司网络有限制的话试试手机热点）</p>
+</div>
+
+<h4>其他可用的模型</h4>
+<table>
+  <tr><th>模型</th><th>特点</th><th>什么时候用</th></tr>
+  <tr><td><strong>DeepSeek</strong></td><td>便宜、国内直连</td><td>日常首选，性价比最高</td></tr>
+  <tr><td>智谱 GLM</td><td>中文能力强</td><td>写中文内容时可以试试</td></tr>
+  <tr><td>Moonshot Kimi</td><td>擅长长文档</td><td>处理大文件、长文章</td></tr>
+  <tr><td>Claude（Anthropic）</td><td>综合能力最强</td><td>复杂任务、需要高质量输出</td></tr>
+  <tr><td>OpenRouter</td><td>一个 Key 用多个模型</td><td>想灵活切换的时候</td></tr>
+</table>
+
+<div class="tip">
+  <div class="tip-title">可以配多个模型</div>
+  <p>设置里可以添加多个供应商。配好之后在对话界面顶部切换，不同任务用不同模型。比如日常用 DeepSeek 省钱，写方案时切 Claude 提质量。</p>
+</div>
+
+</div>
+
+<!-- ==================== 2. 基础操作 ==================== -->
+<div class="section" id="s2">
+<h2>四、基础操作</h2>
+
+<h3>4.1 对话：像跟同事说话一样</h3>
+
+<p>主界面就是聊天框。底部输入框打字，按回车发送。直接说你想做什么就行，不用学什么特殊语法。</p>
+
+<p><strong>说人话，不要说机器话。</strong></p>
+
+<table>
+  <tr><th>❌ 别这样说</th><th>✅ 要这样说</th></tr>
+  <tr><td>"请使用小红书种草文案模板生成一篇关于手工香氛产品的推广内容"</td><td>"帮我写一篇小红书种草文，推我们的手工线香，主打助眠和送礼"</td></tr>
+  <tr><td>"请分析所提供的文件并提取关键信息生成报告"</td><td>"看看这个客户发来的资料，帮我整理一下他们的核心需求"</td></tr>
+</table>
+
+<h3>4.2 发文件：拖进去就行</h3>
+
+<p>直接把文件从桌面<strong>拖拽到聊天框</strong>里。Agent 会自动读取内容，然后你提要求。</p>
+
+<p>支持的格式：</p>
+<div class="shortcut-grid">
+  <div class="shortcut-item"><div class="cmd">Word (.docx)</div><div class="desc">读取、编辑、创建</div></div>
+  <div class="shortcut-item"><div class="cmd">Excel (.xlsx)</div><div class="desc">数据分析、图表、格式化</div></div>
+  <div class="shortcut-item"><div class="cmd">PDF (.pdf)</div><div class="desc">读取内容、提取文字、合并拆分</div></div>
+  <div class="shortcut-item"><div class="cmd">PPT (.pptx)</div><div class="desc">创建、编辑演示文稿</div></div>
+  <div class="shortcut-item"><div class="cmd">图片 (.png/.jpg)</div><div class="desc">看图分析、识别文字</div></div>
+  <div class="shortcut-item"><div class="cmd">视频/音频</div><div class="desc">提取字幕、总结内容</div></div>
+</div>
+
+<h3>4.3 多窗口：同时干几件事</h3>
+
+<p>点击顶部的 <strong>"+"</strong> 号新建标签页。每个标签是独立的对话，互不影响。</p>
+<p>标签 A 让它写方案，标签 B 让它分析数据，同时进行。关掉应用再打开，之前的对话都还在。</p>
+
+<h3>4.4 权限模式：控制 AI 的自主程度</h3>
+
+<p>AI 执行操作（比如读写文件、搜索网页）时会请求你的许可。你可以控制它的自主程度：</p>
+
+<table>
+  <tr><th>模式</th><th>AI 怎么做</th><th>什么时候用</th></tr>
+  <tr><td><strong>行动模式</strong>（推荐）</td><td>每次操作前问你</td><td>刚开始用，安全第一</td></tr>
+  <tr><td>计划模式</td><td>先说计划，你确认后再做</td><td>复杂任务，想先看思路</td></tr>
+  <tr><td>自动模式</td><td>直接做，不问你</td><td>简单任务，你信任 AI 时</td></tr>
+</table>
+
+<div class="tip">
+  <div class="tip-title">新手建议</div>
+  <p>先用行动模式。等你熟悉了 AI 的行为，觉得它靠谱了，再根据情况切换。</p>
+</div>
+
+<h3>4.5 对话管理</h3>
+
+<table>
+  <tr><th>你想做什么</th><th>怎么做</th></tr>
+  <tr><td>开始新对话</td><td>点击顶部 <strong>"+"</strong> 号</td></tr>
+  <tr><td>继续上次对话</td><td>点击右上角 <strong>"历史"</strong> 按钮 → 找到对话 → 点击进入</td></tr>
+  <tr><td>给对话改名</td><td>历史列表里 <strong>右键</strong> 对话名 → "重命名"</td></tr>
+  <tr><td>删掉对话</td><td>历史列表里 <strong>右键</strong> 对话名 → "删除"</td></tr>
+</table>
+
+<p><strong>什么时候该新建对话？</strong> 换任务了就新建。一个对话专注一件事，这样 AI 不会搞混，下次找起来也方便。</p>
+
+</div>
+
+<!-- ==================== 3. 进阶操作 ==================== -->
+<div class="section" id="s3">
+<h2>五、进阶操作</h2>
+
+<h3>5.1 技能（Skills）：一句话激活专业能力</h3>
+
+<p>Skills 是预装的专业能力模块。在聊天框里输入 <strong>/</strong> 会弹出技能菜单，选择你需要的就行。</p>
+
+<p><strong>最常用的几个：</strong></p>
+
+<div class="shortcut-grid">
+  <div class="shortcut-item"><div class="cmd">/pdf</div><div class="desc">处理PDF：合并、拆分、提取、转换</div></div>
+  <div class="shortcut-item"><div class="cmd">/docx</div><div class="desc">创建/编辑 Word 文档</div></div>
+  <div class="shortcut-item"><div class="cmd">/xlsx</div><div class="desc">处理 Excel 表格和数据</div></div>
+  <div class="shortcut-item"><div class="cmd">/pptx</div><div class="desc">创建/编辑 PPT 演示文稿</div></div>
+  <div class="shortcut-item"><div class="cmd">/summarize</div><div class="desc">总结网页/视频/文件内容</div></div>
+  <div class="shortcut-item"><div class="cmd">/deep-research</div><div class="desc">对某个话题做深度调研</div></div>
+</div>
+
+<div class="tip">
+  <div class="tip-title">不用刻意记</div>
+  <p>输入 / 就会弹出菜单，看看哪个合适就行。用几次就记住了。</p>
+</div>
+
+<p><strong>安装更多技能：</strong> 设置 → Skill 商店 → 浏览/搜索/一键安装。200+ 个技能覆盖各行各业。</p>
+
+<h3>5.2 工具（MCP）：让 AI 能上网、能操作浏览器</h3>
+
+<p>MCP 让 Agent 接入外部工具。装了之后 AI 的能力会大幅升级：</p>
+
+<table>
+  <tr><th>工具</th><th>能干什么</th><th>实际用途</th></tr>
+  <tr><td>Playwright</td><td>操作浏览器</td><td>自动填表、截图、抓数据</td></tr>
+  <tr><td>搜索工具</td><td>搜索互联网</td><td>获取最新信息、竞品调研</td></tr>
+  <tr><td>Edge TTS</td><td>语音合成</td><td>把文字转成语音文件</td></tr>
+  <tr><td>图片工具</td><td>生成/分析图片</td><td>AI出图、图片分析</td></tr>
+</table>
+
+<div class="tip">
+  <div class="tip-title">MCP 已经预装好了</div>
+  <p>不需要你自己配置。设置 → MCP 工具 里可以看到已安装的工具，默认已经启用。</p>
+</div>
+
+<h3>5.3 定时任务：你睡觉它干活</h3>
+
+<p>让 AI 按时间自动执行任务。设好之后，只要电脑开着，AI 就会按时干活。</p>
+
+<p>直接在对话里说就行：</p>
+<ul>
+  <li>"每天早上 9 点帮我搜一下行业新闻，发给我"</li>
+  <li>"每周五下午 5 点帮我整理本周工作总结"</li>
+  <li>"明天下午 3 点提醒我跟客户开会"</li>
+</ul>
+
+<h3>5.4 连接 IM：手机上也能用</h3>
+
+<p>Agent 可以连接到飞书、微信、钉钉、Telegram 等。连接后你在手机上发消息就能指挥 AI，不用坐在电脑前。只要电脑开着就行。</p>
+
+<table>
+  <tr><th>渠道</th><th>怎么连</th></tr>
+  <tr><td>Telegram</td><td>内置支持，填 Bot Token 即可</td></tr>
+  <tr><td>钉钉</td><td>内置支持，填 Client ID + Secret</td></tr>
+  <tr><td>飞书</td><td>安装社区插件后按提示操作</td></tr>
+  <tr><td>微信</td><td>安装社区插件后按提示操作</td></tr>
+</table>
+
+</div>
+
+<!-- ==================== 4. 真实场景 ==================== -->
+<div class="section" id="s4">
+<h2>六、5 个真实场景：照着做一遍就会了</h2>
+
+<p>别光看教程，<strong>动手试</strong>才是最快的学法。以下 5 个场景，每个花 3 分钟照着做一遍，你就能上手了。</p>
+
+<div class="scene-card">
+  <div class="scene-tag">场景一</div>
+  <h4>让 AI 帮你分析一份资料</h4>
+  <p><strong>操作：</strong>把一份 Word/PDF 拖进聊天框 → 说"帮我总结这个文件的核心内容，列出 3 个关键点"</p>
+  <p><strong>你会看到：</strong>AI 自动读取文件 → 提取要点 → 输出结构化的总结</p>
+  <p><strong>试试看：</strong>随便拿手边一份工作文件拖进去，让它总结一下</p>
+</div>
+
+<div class="scene-card">
+  <div class="scene-tag">场景二</div>
+  <h4>让 AI 帮你写一篇营销文案</h4>
+  <p><strong>操作：</strong>新开一个对话 → 输入 / → 选择 copywriting（文案写作）→ 跟着引导填信息</p>
+  <p><strong>或者直接说：</strong>"帮我写一篇小红书种草文，主题是 XX，目标用户是 XX，风格要 XX"</p>
+  <p><strong>试试看：</strong>想想你现在正在推的产品或服务，让它帮你写一篇</p>
+</div>
+
+<div class="scene-card">
+  <div class="scene-tag">场景三</div>
+  <h4>让 AI 帮你处理一个表格</h4>
+  <p><strong>操作：</strong>把 Excel 文件拖进聊天框 → 输入 / → 选择 xlsx → 说"分析这个表格，告诉我哪几个数据最值得关注"</p>
+  <p><strong>你会看到：</strong>AI 读取数据 → 自动分析 → 输出结论，还能生成图表</p>
+  <p><strong>试试看：</strong>拿一份最近的报表或数据表，让它帮你分析</p>
+</div>
+
+<div class="scene-card">
+  <div class="scene-tag">场景四</div>
+  <h4>让 AI 帮你做一个 PPT</h4>
+  <p><strong>操作：</strong>新开对话 → 输入 / → 选择 pptx → 说"做一个 10 页的产品介绍，主题是 XX"</p>
+  <p><strong>你会看到：</strong>AI 生成完整的 PPT 文件，直接下载就能用</p>
+  <p><strong>试试看：</strong>把你最近需要做的演示或汇报主题告诉它</p>
+</div>
+
+<div class="scene-card">
+  <div class="scene-tag">场景五</div>
+  <h4>让 AI 帮你做一个行业调研</h4>
+  <p><strong>操作：</strong>新开对话 → 输入 / → 选择 deep-research → 说"调研一下 XX 行业的市场现状和主要玩家"</p>
+  <p><strong>你会看到：</strong>AI 自动搜索多个来源 → 交叉验证 → 输出带引用的调研报告</p>
+  <p><strong>试试看：</strong>选一个你感兴趣的行业或竞品，让它帮你查一查</p>
+</div>
+
+<div class="fire">
+  <div class="fire-title">关键心法</div>
+  <p><strong>不要想"AI 能做什么"，要想"我现在手头什么活最烦"。</strong> 把最烦的活丢给它试一次，你就知道它有多好用了。</p>
+</div>
+
+</div>
+
+<!-- ==================== 5. FAQ ==================== -->
+<div class="section" id="s5">
+<h2>七、常见问题</h2>
+
+<div class="faq-item">
+  <div class="faq-q">AI 突然不回话了？</div>
+  <div class="faq-a">三个原因：① 对话太长了（新开一个）② API 余额用完（去供应商后台充值）③ 网络断了（检查一下网络）</div>
+</div>
+
+<div class="faq-item">
+  <div class="faq-q">怎么换模型？</div>
+  <div class="faq-a">设置里可以添加多个供应商。配好之后在对话界面顶部可以切换。日常用 DeepSeek，重活切 Claude。</div>
+</div>
+
+<div class="faq-item">
+  <div class="faq-q">AI 回答的不准怎么办？</div>
+  <div class="faq-a">给更多背景信息。告诉它你是谁、你要什么、给谁看。信息越具体，输出越精准。比如不说"写个方案"，说"帮我写一个给餐饮老板看的数字化转型方案，预算5万以内，重点讲成本节省"。</div>
+</div>
+
+<div class="faq-item">
+  <div class="faq-q">手机上能用吗？</div>
+  <div class="faq-a">Agent 是桌面应用，不能装手机上。但可以连接飞书/微信/钉钉，手机上发消息就能跟 AI 对话，只要电脑开着就行。</div>
+</div>
+
+<div class="faq-item">
+  <div class="faq-q">我的数据安全吗？</div>
+  <div class="faq-a">所有数据都在你本地电脑上，不上传云端。产品完全开源，代码在 GitHub 上可以查看。</div>
+</div>
+
+<div class="faq-item">
+  <div class="faq-q">装了之后还是不知道干嘛？</div>
+  <div class="faq-a">翻到上面的"5 个真实场景"，花 15 分钟每个试一遍。或者直接把你现在正在做的工作丢进去，让它试试。</div>
+</div>
+
+<div class="faq-item">
+  <div class="faq-q">遇到问题找谁？</div>
+  <div class="faq-a">直接在应用里跟 AI 说你遇到的问题，它会帮你排查。也可以联系分享给你这个工具的人。</div>
+</div>
+
+</div>
+
+<!-- ==================== CTA ==================== -->
+<div class="cta">
+  <h3>最后一步：打开它，试着让它帮你做一件事</h3>
+  <p>不是看教程学会了才用，是用了才会。</p>
+  <p style="margin-top: 16px; font-size: 13px; opacity: 0.5;">MoneyAI Agent · myagents.io · 开源免费</p>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content OS — 内容制造操作系统</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0a;--card:#141414;--card2:#1a1a1a;--border:#262626;--green:#22c55e;--yellow:#eab308;--text:#e5e5e5;--muted:#737373;--danger:#ef4444;--gb:rgba(34,197,94,.1);--yb:rgba(234,179,8,.1);--db:rgba(239,68,68,.1)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.7}
+.app{display:flex;min-height:100vh}
+
+/* Sidebar */
+.side{width:220px;background:var(--card);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;padding:20px 0;overflow-y:auto;z-index:10}
+.side .brand{padding:0 20px 16px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.side .brand h1{font-size:16px;font-weight:700;color:var(--green)}
+.side .brand p{font-size:11px;color:var(--muted);margin-top:2px}
+.snav{padding:8px 16px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--muted);font-size:13px;border-left:3px solid transparent;transition:.15s}
+.snav:hover{color:var(--text);background:rgba(255,255,255,.02)}
+.snav.on{color:var(--green);border-left-color:var(--green);background:var(--gb)}
+.snav .dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;border:1.5px solid var(--border);flex-shrink:0}
+.snav.on .dot,.snav.ok .dot{border-color:var(--green);background:var(--green);color:#000}
+.snav.ok{color:var(--muted)}
+.side .psec{margin-top:20px;padding:0 16px}
+.side .psec h3{font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:6px}
+.pbtn{display:block;width:100%;padding:6px 10px;background:0;border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;cursor:pointer;text-align:left;margin-bottom:4px;transition:.15s}
+.pbtn:hover{border-color:var(--green)}
+.pbtn.on{border-color:var(--green);background:var(--gb)}
+.pnew{color:var(--green);font-size:12px;cursor:pointer;margin-top:4px}
+.pnew:hover{text-decoration:underline}
+
+/* Main */
+.main{margin-left:220px;flex:1;padding:32px 40px;max-width:780px}
+.main h2{font-size:26px;font-weight:700;margin-bottom:6px}
+.main .sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+.main h3{font-size:15px;font-weight:600;margin:20px 0 10px}
+
+/* Cards */
+.c{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:14px}
+.c2{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:10px}
+.ctag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;margin:2px}
+.ctag-g{background:var(--gb);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+.ctag-y{background:var(--yb);color:var(--yellow);border:1px solid rgba(234,179,8,.25)}
+.ctag-d{background:var(--db);color:var(--danger);border:1px solid rgba(239,68,68,.25)}
+
+/* Tip box - 引导提示 */
+.tip{background:var(--gb);border:1px solid rgba(34,197,94,.2);border-radius:8px;padding:14px 16px;margin-bottom:16px;font-size:13px;line-height:1.6}
+.tip b{color:var(--green)}
+.example{background:var(--card2);border-left:3px solid var(--yellow);border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:16px;font-size:13px}
+.example .elabel{font-size:11px;color:var(--yellow);font-weight:600;margin-bottom:4px}
+
+/* Forms */
+textarea,input[type="text"]{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px;font-family:inherit;resize:vertical;transition:border .15s}
+textarea:focus,input:focus{outline:0;border-color:var(--green)}
+textarea{min-height:72px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.fl{margin-bottom:14px}
+input[type="range"]{width:100%;accent-color:var(--green)}
+
+/* Buttons */
+.b{padding:8px 20px;border-radius:8px;border:0;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;transition:.15s}
+.bg{background:var(--green);color:#000}
+.bg:hover{filter:brightness(1.1)}
+.bo{background:0;border:1px solid var(--border);color:var(--text)}
+.bo:hover{border-color:var(--green)}
+.bd{background:var(--db);color:var(--danger);border:1px solid rgba(239,68,68,.25)}
+.bs{padding:5px 12px;font-size:11px}
+.b:disabled{opacity:.35;cursor:not-allowed}
+
+/* Intro */
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ibox{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;transition:.15s}
+.ibox:hover{border-color:var(--green)}
+.ibox .in{font-size:22px;font-weight:800;color:var(--green)}
+.ibox .it{font-size:13px;font-weight:600;margin-top:2px}
+.ibox .id{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* Material */
+.mitem{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:6px}
+.mitem .mm{font-size:11px;color:var(--muted);margin-top:4px}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:13px}
+.winc{border-left:3px solid var(--green)}
+.failc{border-left:3px solid var(--danger)}
+
+/* Modal */
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center}
+.mov.show{display:flex}
+.mod{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;width:90%;max-width:480px;max-height:80vh;overflow-y:auto}
+
+/* Progress bar */
+.pbar{height:4px;background:var(--border);border-radius:2px;margin-bottom:24px;overflow:hidden}
+.pbar .pfill{height:100%;background:var(--green);border-radius:2px;transition:width .3s}
+
+/* Checklist */
+.ckl{list-style:none}
+.ckl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.ckl li:last-child{border:0}
+.ckl input[type="checkbox"]{accent-color:var(--green);width:15px;height:15px}
+
+/* Responsive */
+@media(max-width:768px){
+.side{display:none}
+.main{margin-left:0;padding:16px}
+.mnav{display:flex!important;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);z-index:10;overflow-x:auto}
+.mnav .mi{flex:1;text-align:center;padding:8px 2px;font-size:9px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.mnav .mi.on{color:var(--green)}
+.main{padding-bottom:60px}
+}
+.mnav{display:none}
+@media(max-width:768px){.igrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="side">
+<div class="brand"><h1>Content OS</h1><p>内容制造操作系统</p></div>
+<div id="nav"></div>
+<div class="psec"><h3>项目</h3><div id="plist"></div><div class="pnew" onclick="mkProj()">+ 新建项目</div></div>
+</div>
+<div class="mnav" id="mnav"></div>
+<div class="main" id="mc"></div>
+</div>
+<div class="mov" id="movl" onclick="if(event.target===this)cm()"><div class="mod" id="md"></div></div>
+<script>
+const K='cos-v2';let D={cp:null,cs:0,ps:[]};
+const ld=()=>{try{const r=localStorage.getItem(K);if(r)D=JSON.parse(r)}catch(e){}};
+const sv=()=>localStorage.setItem(K,JSON.stringify(D));
+const cp=()=>D.ps.find(p=>p.id===D.cp);
+const ST=[{n:'首页'},{n:'建档案'},{n:'管素材'},{n:'写 Brief'},{n:'打分发'},{n:'复盘'}];
+
+function mkProj(){
+const nm=prompt('给这个内容项目起个名字\n\n比如：我的抖音号 / 公司小红书 / 个人公众号');
+if(!nm)return;
+const p={id:Date.now()+'',name:nm,profile:{who:'',why:'',rem:'',tl:'',th:'',fb:[]},mat:{ex:[],in:[]},briefs:[],scores:[],rev:{w:[],f:[]},done:{s1:false}};
+D.ps.push(p);D.cp=p.id;D.cs=1;sv();R();
+}
+function selP(id){D.cp=id;D.cs=0;sv();R()}
+function delP(id){if(!confirm('删除此项目？'))return;D.ps=D.ps.filter(p=>p.id!==id);if(D.cp===id)D.cp=D.ps[0]?.id||null;sv();R()}
+function gs(i){D.cs=i;sv();R()}
+
+function maxS(){
+const p=cp();if(!p)return 0;
+const tc=p.mat.ex.length+p.mat.in.length;
+if(p.done.s1&&tc>=5&&p.briefs.length&&p.scores.length)return 5;
+if(p.done.s1&&tc>=5&&p.briefs.length)return 4;
+if(p.done.s1&&tc>=5)return 3;
+if(p.done.s1)return 2;
+return 1;
+}
+
+function R(){rN();rP();rM()}
+
+function rN(){
+const p=cp();let h='';
+ST.forEach((s,i)=>{
+const ok=i>0&&p&&i<=maxS();
+const can=i===0||(p&&i<=maxS()+1);
+h+=`<div class="snav ${i===D.cs?'on':ok?'ok':''}" style="${can?'':'opacity:.3'}" onclick="${can?`gs(${i})`:''}"><span class="dot">${i||'◆'}</span>${s.n}</div>`;
+});
+document.getElementById('nav').innerHTML=h;
+let m='';ST.forEach((s,i)=>{m+=`<div class="mi ${i===D.cs?'on':''}" onclick="${p&&i<=maxS()+1?`gs(${i})`:''}">${s.n}</div>`});
+document.getElementById('mnav').innerHTML=m;
+}
+
+function rP(){
+let h='';D.ps.forEach(p=>{
+h+=`<button class="pbtn ${p.id===D.cp?'on':''}" onclick="selP('${p.id}')">${p.name}<span style="float:right;color:var(--danger);font-size:10px" onclick="event.stopPropagation();delP('${p.id}')">✕</span></button>`;
+});
+document.getElementById('plist').innerHTML=h;
+}
+
+function rM(){
+const e=document.getElementById('mc');const p=cp();
+if(!p||D.cs===0){e.innerHTML=rI(p);return}
+const fn=D.cs===1?rS1:D.cs===2?rS2:D.cs===3?rS3:D.cs===4?rS4:rS5;
+e.innerHTML=fn(p);
+}
+
+function prog(pct){return `<div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>`}
+
+function rI(p){
+if(!p&&!D.ps.length)return `
+<div><h2>Content OS</h2><p class="sub">把内容当产品做 — 五步流水线</p>
+<div class="tip"><b>这个工具是什么？</b><br>一个帮你系统化做内容的引导工具。从定位→素材→指令→质检→复盘，每一步都有引导和示例。不需要 AI，打开就用。</div>
+<div class="igrid">
+<div class="ibox"><div class="in">①</div><div class="it">建档案</div><div class="id">三问定位你的内容产品</div></div>
+<div class="ibox"><div class="in">②</div><div class="it">管素材</div><div class="id">双仓系统攒弹药</div></div>
+<div class="ibox"><div class="in">③</div><div class="it">写 Brief</div><div class="id">六维度精准指令</div></div>
+<div class="ibox"><div class="in">④</div><div class="it">打分发</div><div class="id">质检出厂，低于8分不发</div></div>
+<div class="ibox"><div class="in">⑤</div><div class="it">复盘</div><div class="id">看/赢/输/改闭环</div></div>
+</div>
+<div style="margin-top:20px"><button class="b bg" onclick="mkProj()">开始第一个项目 →</button></div></div>`;
+
+if(!p)return `<div><h2>选择项目</h2><p class="sub">或创建新项目</p><button class="b bg" onclick="mkProj()">+ 新建项目</button></div>`;
+
+const tc=p.mat.ex.length+p.mat.in.length;
+return `<div><h2>${p.name}</h2><p class="sub">Content OS 五步法</p>
+${prog(p.done.s1?tc>=5?p.briefs.length?p.scores.length?100:80:60:40:20)}
+<div class="igrid">
+<div class="ibox"><div class="in">${p.done.s1?'✓':'①'}</div><div class="it">建档案</div><div class="id">${p.done.s1?'已完成':'未开始'}</div></div>
+<div class="ibox"><div class="in">${tc>=5?'✓':'②'}</div><div class="it">管素材</div><div class="id">${tc} 条素材${tc<5?'（还需'+(5-tc)+'条）':''}</div></div>
+<div class="ibox"><div class="in">${p.briefs.length?'✓':'③'}</div><div class="it">写 Brief</div><div class="id">${p.briefs.length} 份</div></div>
+<div class="ibox"><div class="in">${p.scores.length?'✓':'④'}</div><div class="it">打分发</div><div class="id">${p.scores.length} 条评分</div></div>
+<div class="ibox"><div class="in">⑤</div><div class="it">复盘</div><div class="id">${p.rev.w.length}胜 ${p.rev.f.length}败</div></div>
+</div>
+<div style="margin-top:20px"><button class="b bg" onclick="gs(${p.done.s1?2:1})">${p.done.s1?'继续下一步':'开始建档案'} →</button></div></div>`;
+}
+
+function rS1(p){
+const pr=p.profile;
+return `<div><h2>① 建内容产品档案</h2><p class="sub">开始之前，先回答三个问题定义你的内容产品</p>${prog(20)}
+<div class="tip"><b>这一步在干什么？</b><br>像产品经理一样定义你的内容。回答完这三个问题，你就知道自己的内容该做什么、怎么做、做给谁看。别想太复杂，凭直觉写就行。</div>
+
+<div class="c"><div class="ctag ctag-g" style="margin-bottom:12px">问题 1/3</div>
+<h3 style="margin:0 0 8px">你在帮谁？</h3>
+<p style="font-size:12px;color:var(--muted);margin-bottom:10px">想清楚谁会看你的内容。不说"所有人"——说具体的人。</p>
+<textarea id="f-who" placeholder="比如：做小红书3个月还没起号的美妆博主" oninput="as()">${pr.who}</textarea>
+<div class="example"><div class="elabel">示例</div>想转型但没路子、成本敏感的传统企业老板</div>
+</div>
+
+<div class="c"><div class="ctag ctag-g" style="margin-bottom:12px">问题 2/3</div>
+<h3 style="margin:0 0 8px">你凭什么讲？</h3>
+<p style="font-size:12px;color:var(--muted);margin-bottom:10px">不是学历不是头衔，是你的真实经历、踩过的坑、独特的观察。</p>
+<textarea id="f-why" placeholder="比如：我自己从小白做到月入5万的AI代运营" oninput="as()">${pr.why}</textarea>
+<div class="example"><div class="elabel">示例</div>老板15年商业实战+持续拿结果，商业技能×AI结合，大幅降低入局门槛</div>
+</div>
+
+<div class="c"><div class="ctag ctag-g" style="margin-bottom:12px">问题 3/3</div>
+<h3 style="margin:0 0 8px">你想让他记住什么？</h3>
+<p style="font-size:12px;color:var(--muted);margin-bottom:10px">一句话。只说一个核心判断，不说三点。</p>
+<textarea id="f-rem" placeholder="比如：AI转型不需要百万预算，小团队两天就能跑通" oninput="as()">${pr.rem}</textarea>
+<div class="example"><div class="elabel">示例</div>大多数人拿AI当百度用，问的问题太小了——就像雇了个军师天天让他帮你点外卖</div>
+</div>
+
+<div class="c"><div class="ctag ctag-y" style="margin-bottom:12px">调性锚定</div>
+<h3 style="margin:0 0 8px">你最喜欢什么表达风格？</h3>
+<p style="font-size:12px;color:var(--muted);margin-bottom:10px">想一想你最喜欢的一篇内容的语气——直接？幽默？冷静？犀利？</p>
+<textarea id="f-tl" placeholder="比如：栋哥风格，逻辑清晰有论点，通俗易懂不废话" oninput="as()">${pr.tl}</textarea>
+<h3 style="margin-top:14px">你最讨厌什么表达风格？</h3>
+<p style="font-size:12px;color:var(--muted);margin-bottom:10px">想一想你最不想变成的样子——教学腔？鸡汤？空话连篇？</p>
+<textarea id="f-th" placeholder="比如：引而不发、绕弯子、说了一堆没重点" oninput="as()">${pr.th}</textarea>
+</div>
+
+<div class="c"><div class="ctag ctag-d" style="margin-bottom:12px">禁区</div>
+<p style="font-size:12px;color:var(--muted);margin-bottom:8px">有没有绝对不想碰的话题、语气、词？输入后按回车添加</p>
+<div id="ft" style="margin-bottom:8px">${pr.fb.map(f=>`<span class="ctag ctag-d">${f} <span style="cursor:pointer" onclick="rfb('${f}')">✕</span></span>`).join('')}</div>
+<input type="text" id="f-fb" placeholder="比如：赋能、干货分享、让我来告诉你" onkeydown="if(event.key==='Enter'){afb();event.preventDefault()}">
+</div>
+
+<div style="margin-top:16px;display:flex;gap:8px">
+<button class="b bo" onclick="gs(0)">← 返回首页</button>
+<button class="b bg" onclick="cs1()" ${!(pr.who&&pr.why&&pr.rem)?'disabled':''}>保存，进入素材管理 →</button>
+</div></div>`;
+}
+
+function as(){const p=cp();if(!p||D.cs!==1)return;p.profile.who=document.getElementById('f-who')?.value||'';p.profile.why=document.getElementById('f-why')?.value||'';p.profile.rem=document.getElementById('f-rem')?.value||'';p.profile.tl=document.getElementById('f-tl')?.value||'';p.profile.th=document.getElementById('f-th')?.value||'';sv()}
+function afb(){const v=document.getElementById('f-fb').value.trim();if(!v)return;cp().profile.fb.push(v);document.getElementById('f-fb').value='';sv();rM()}
+function rfb(f){cp().profile.fb=cp().profile.fb.filter(x=>x!==f);sv();rM()}
+function cs1(){as();cp().done.s1=true;sv();D.cs=2;R()}
+
+function rS2(p){
+const ex=p.mat.ex,im=p.mat.in,tc=ex.length+im.length;
+return `<div><h2>② 管素材</h2><p class="sub">双仓系统 — 没有素材，AI 写出来的就是垃圾</p>${prog(tc>=5?40:20)}
+<div class="tip"><b>这一步在干什么？</b><br>攒弹药。素材不是收藏，是提炼——读完一篇文章，记下它对你有用的判断，而不是把文章存起来。<br><br><b>目标：攒满 5 条素材</b>（当前 ${tc} 条），就能进入下一步写 Brief。</div>
+
+<div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
+<button class="b bg bs" onclick="am('ex')">+ 外部素材</button>
+<button class="b bo bs" onclick="am('in')">+ 内部素材</button>
+${tc>=5?'<span class="ctag ctag-g" style="align-self:center">✓ 满了，可以继续</span>':'<span class="ctag ctag-y" style="align-self:center">还需 '+(5-tc)+' 条</span>'}
+</div>
+
+<h3>外部输入仓 <span style="color:var(--muted);font-weight:400">(${ex.length})</span></h3>
+<div class="example"><div class="elabel">什么是外部素材？</div>别人产出的好东西：文章、帖子、视频、案例、评论。读完记下它为什么好，不是记内容本身。</div>
+${ex.length?ex.map((m,i)=>`<div class="mitem"><div>${m.c}</div><div class="mm">${m.s} · 为什么记：${m.w}</div><div style="float:right;margin-top:-30px"><button class="b bs bo" onclick="em('ex',${i})">编辑</button></div><div style="clear:both"></div></div>`).join(''):'<div class="empty">还没有外部素材，点击上方按钮添加</div>'}
+
+<h3>内部弹药仓 <span style="color:var(--muted);font-weight:400">(${im.length})</span></h3>
+<div class="example"><div class="elabel">什么是内部素材？</div>你自己产出的东西：经历、观察、抱怨、失败、灵感。抱怨是最好的选题来源。</div>
+${im.length?im.map((m,i)=>`<div class="mitem"><div>${m.c}</div><div class="mm">${m.s} · 为什么记：${m.w}</div><div style="float:right;margin-top:-30px"><button class="b bs bo" onclick="em('in',${i})">编辑</button></div><div style="clear:both"></div></div>`).join(''):'<div class="empty">还没有内部素材，点击上方按钮添加</div>'}
+
+<div style="margin-top:16px;display:flex;gap:8px">
+<button class="b bo" onclick="gs(1)">← 建档案</button>
+<button class="b bg" onclick="gs(3)" ${tc<5?'disabled':''}>进入写 Brief →</button>
+</div></div>`;
+}
+
+function am(t){
+document.getElementById('md').innerHTML=`
+<h3 style="margin-bottom:12px">添加${t==='ex'?'外部':'内部'}素材</h3>
+<div class="tip">想想你最近看到的、经历的、想到的——任何让你觉得"这个可以用来做内容"的东西。</div>
+<div class="fl"><label>来源</label><input type="text" id="ms" placeholder="${t==='ex'?'文章/帖子/视频/案例/评论':'经历/观察/抱怨/失败/灵感'}"></div>
+<div class="fl"><label>内容（一句话说清楚）</label><textarea id="mc2" placeholder="这条素材的核心是什么？"></textarea></div>
+<div class="fl"><label>为什么值得记？</label><textarea id="mw" placeholder="它触发了你什么想法？可以用来证明什么观点？"></textarea></div>
+<div class="fl"><label>可能用在哪？</label><input type="text" id="mu" placeholder="什么类型的内容能用上"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="b bo" onclick="cm()">取消</button><button class="b bg" onclick="sm2()">保存</button></div>`;
+document.getElementById('movl').classList.add('show');
+window._mt=t;window._mi=undefined;
+}
+function em(t,i){const p=cp();const m=p.mat[t][i];
+document.getElementById('md').innerHTML=`
+<h3 style="margin-bottom:12px">编辑素材</h3>
+<div class="fl"><label>来源</label><input type="text" id="ms" value="${m.s||''}"></div>
+<div class="fl"><label>内容</label><textarea id="mc2">${m.c||''}</textarea></div>
+<div class="fl"><label>为什么值得记</label><textarea id="mw">${m.w||''}</textarea></div>
+<div class="fl"><label>可能用在哪</label><input type="text" id="mu" value="${m.u||''}"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="b bo" onclick="cm()">取消</button><button class="b bg" onclick="sm2()">保存</button></div>`;
+document.getElementById('movl').classList.add('show');
+window._mt=t;window._mi=i;
+}
+function sm2(){
+const p=cp();const m={s:document.getElementById('ms').value,c:document.getElementById('mc2').value,w:document.getElementById('mw').value,u:document.getElementById('mu').value};
+if(!m.c){alert('内容不能为空');return}
+if(window._mi!==undefined)p.mat[window._mt][window._mi]=m;
+else p.mat[window._mt].push(m);
+sv();cm();rM();
+}
+
+function rS3(p){
+return `<div><h2>③ 写 AI Brief</h2><p class="sub">六维度精准指令 — Brief 质量决定内容质量</p>${prog(60)}
+<div class="tip"><b>这一步在干什么？</b><br>给 AI 写一份工作指令。不是"帮我写一篇关于XX的文章"，而是告诉 AI：你要证明什么、写给谁、用什么素材、什么角度、什么语气不能用、什么风格要模仿。每一维度都有引导。</div>
+
+<button class="b bg bs" onclick="nb()" style="margin-bottom:14px">+ 新建一份 Brief</button>
+
+${p.briefs.map((b,i)=>`<div class="c" style="cursor:pointer" onclick="eb(${i})">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div><strong>${b.prove||'⚠️ 还没填写核心判断'}</strong><div style="font-size:11px;color:var(--muted);margin-top:2px">${b.audience||'未填写受众'}</div></div>
+<div style="display:flex;gap:4px"><span class="ctag ${b.prove?'ctag-g':'ctag-y'}">${Object.values(b).filter(v=>typeof v==='string'&&v).length}/7 已填</span><button class="b bs bd" onclick="event.stopPropagation();db(${i})">删除</button></div>
+</div></div>`).join('')}
+
+${p.briefs.length===0?'<div class="empty">还没有 Brief<br>一份 Brief = 一条内容的指令<br>点击上方按钮创建</div>':''}
+
+<div style="margin-top:16px;display:flex;gap:8px">
+<button class="b bo" onclick="gs(2)">← 管素材</button>
+<button class="b bg" onclick="gs(4)" ${p.briefs.length===0?'disabled':''}>进入打分发 →</button>
+</div></div>`;
+}
+
+function nb(){const p=cp();const b={prove:'',audience:'',materials:'',angle:'',forbidden:'',goodSample:'',badSample:''};p.briefs.push(b);sv();eb(p.briefs.length-1)}
+function eb(i){const p=cp();const b=p.briefs[i];
+document.getElementById('md').innerHTML=`
+<h3 style="margin-bottom:12px">编辑 Brief</h3>
+<div class="tip">逐项填写，每一项都有说明。不用一次填完，先填你确定的，不确定的可以回头再补。</div>
+<div class="fl"><label>① 证明什么？——你想证明的核心判断</label><textarea id="bp" oninput="sb(${i})" placeholder="一句话。比如：大多数人拿AI当百度用，问的问题太小了">${b.prove}</textarea></div>
+<div class="fl"><label>② 写给谁？——具体人群 + 他们的认知状态</label><textarea id="ba" oninput="sb(${i})" placeholder="比如：已经在用AI但觉得也就那样的人">${b.audience}</textarea></div>
+<div class="fl"><label>③ 真实素材 —— 至少3条具体素材</label><textarea id="bm" oninput="sb(${i})" placeholder="每条素材必须是具体的，不是'我的经验'&#10;比如：客户做小红书代运营，同样用AI，有人涨粉有人被限流">${b.materials}</textarea></div>
+<div class="fl"><label>④ 反常识角度 —— 大众以为的 vs 真实的</label><textarea id="bg2" oninput="sb(${i})" placeholder="比如：大众以为AI不行，真实情况是喂给AI的指令太垃圾">${b.angle}</textarea></div>
+<div class="fl"><label>⑤ 禁用词语气 —— 至少5个</label><textarea id="bf" oninput="sb(${i})" placeholder="比如：赋能、抓手、闭环、让我来告诉你、干货分享">${b.forbidden}</textarea></div>
+<div class="fl"><label>⑥ 正样本 —— 你想模仿的风格</label><textarea id="bgd" oninput="sb(${i})" placeholder="贴一段你最喜欢的内容原文，或者描述那个风格">${b.goodSample}</textarea></div>
+<div class="fl"><label>⑥ 负样本 —— 你绝对不想变成的风格</label><textarea id="bbd" oninput="sb(${i})" placeholder="贴一段你最讨厌的内容原文，或者描述那个风格">${b.badSample}</textarea></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="b bg" onclick="cm()">完成</button></div>`;
+document.getElementById('movl').classList.add('show');
+}
+function sb(i){const p=cp();const b=p.briefs[i];b.prove=document.getElementById('bp')?.value||'';b.audience=document.getElementById('ba')?.value||'';b.materials=document.getElementById('bm')?.value||'';b.angle=document.getElementById('bg2')?.value||'';b.forbidden=document.getElementById('bf')?.value||'';b.goodSample=document.getElementById('bgd')?.value||'';b.badSample=document.getElementById('bbd')?.value||'';sv()}
+function db(i){if(!confirm('删除此 Brief？'))return;cp().briefs.splice(i,1);sv();rM()}
+
+function rS4(p){
+const pd=p.briefs.filter(b=>!p.scores.find(s=>s.bid===b.prove));
+const sd=p.scores;
+return `<div><h2>④ 打分发</h2><p class="sub">内容出厂前质检 — AI 味一票否决，低于 8 分不发</p>${prog(80)}
+<div class="tip"><b>这一步在干什么？</b><br>用 Brief 写完内容后，在这里做质检。先过 AI 味检测（有一项就不通过），再打收藏/传播双维度分。低于 8 分建议回炉。</div>
+
+${pd.length?`<h3>待评分</h3>${pd.map((b,i)=>`<div class="c">
+<strong>${b.prove}</strong><div style="font-size:11px;color:var(--muted)">${b.audience}</div>
+<div style="margin-top:12px">
+<p style="font-size:12px;color:var(--muted);margin-bottom:6px">先检查：以下任何一项勾选 = AI 味不通过，直接打回</p>
+<ul class="ckl">
+<li><input type="checkbox" id="a${i}0"><label>Emoji 堆叠（🔥💡✨ 三连以上）</label></li>
+<li><input type="checkbox" id="a${i}1"><label>排比句/对仗句</label></li>
+<li><input type="checkbox" id="a${i}2"><label>"让我来告诉你" / "今天教你" / "干货分享"</label></li>
+<li><input type="checkbox" id="a${i}3"><label>空洞价值判断（"非常重要的""不可或缺的"）</label></li>
+<li><input type="checkbox" id="a${i}4"><label>AI 连接词（"此外""值得一提的是""总而言之"）</label></li>
+</ul>
+<div class="fl"><label>收藏价值：<strong id="cv${i}">5</strong>/10 —— 别人看完会保存吗？</label><input type="range" min="1" max="10" value="5" id="cvr${i}" oninput="document.getElementById('cv${i}').textContent=this.value"></div>
+<div class="fl"><label>传播价值：<strong id="sp${i}">5</strong>/10 —— 别人看完会转发吗？</label><input type="range" min="1" max="10" value="5" id="spr${i}" oninput="document.getElementById('sp${i}').textContent=this.value"></div>
+<button class="b bg bs" onclick="sc('${b.prove.replace(/'/g,"\\'")}',${i})">提交评分</button>
+</div></div>`).join('')}`:'<div class="empty">所有 Brief 已评分 ✓</div>'}
+
+${sd.length?`<h3>已评分</h3>${sd.map(s=>`<div class="c ${s.ok?'winc':'failc'}"><div style="display:flex;justify-content:space-between"><strong>${s.bid}</strong><span class="ctag ${s.ok?'ctag-g':'ctag-d'}">${s.sc} 分${s.ai?' · AI味':''}${s.low?' · 低分发':''}</span></div><div style="font-size:11px;color:var(--muted);margin-top:3px">收藏 ${s.cv} + 传播 ${s.sv}${s.ok?'':' — 建议回炉'}</div></div>`).join('')}`:''}
+
+<div style="margin-top:16px;display:flex;gap:8px">
+<button class="b bo" onclick="gs(3)">← 写 Brief</button>
+<button class="b bg" onclick="gs(5)">进入复盘 →</button>
+</div></div>`;
+}
+
+function sc(prove,i){
+const ai=[0,1,2,3,4].some(j=>document.getElementById(`a${i}${j}`).checked);
+const cv=+document.getElementById(`cvr${i}`).value;
+const sv2=+document.getElementById(`spr${i}`).value;
+const sc=Math.round((cv+sv2)/2*10)/10;
+const ok=sc>=8&&!ai;
+cp().scores.push({bid:prove,sc,cv,sv:cv,ai,ok,low:sc<8&&!ai});
+sv();rM();
+}
+
+function rS5(p){
+return `<div><h2>⑤ 复盘迭代</h2><p class="sub">看/赢/输/改 — 发布不是终点，是学习的起点</p>${prog(100)}
+<div class="tip"><b>这一步在干什么？</b><br>内容发布 24-48 小时后回来复盘。看数据（保存率/扩散率/评论），赢了记样本库（为什么好、可复用什么），输了写避坑清单（为什么败、怎么避免）。</div>
+
+<div style="display:flex;gap:6px;margin-bottom:14px">
+<button class="b bg bs" onclick="arv('w')">+ 成功样本</button>
+<button class="b bo bs" onclick="arv('f')">+ 避坑记录</button>
+</div>
+
+<h3>样本库 <span class="ctag ctag-g">${p.rev.w.length}</span></h3>
+${p.rev.w.length?p.rev.w.map((w,i)=>`<div class="c winc"><strong>${w.t}</strong><div style="font-size:11px;color:var(--muted);margin-top:3px">${w.pl} · ${w.d}</div><div style="margin-top:6px;font-size:13px"><b>为什么好：</b>${w.why}</div><div style="font-size:13px;margin-top:2px"><b>可复用：</b>${w.how}</div><button class="b bs bd" style="margin-top:6px" onclick="drv('w',${i})">删除</button></div>`).join(''):'<div class="empty">还没有成功样本<br>发布后数据好的内容记录在这里</div>'}
+
+<h3>避坑清单 <span class="ctag ctag-d">${p.rev.f.length}</span></h3>
+${p.rev.f.length?p.rev.f.map((f,i)=>`<div class="c failc"><strong>${f.t}</strong><div style="font-size:11px;color:var(--muted);margin-top:3px">${f.pl} · ${f.d}</div><div style="margin-top:6px;font-size:13px"><b>为什么败：</b>${f.why}</div><div style="font-size:13px;margin-top:2px"><b>怎么避免：</b>${f.how}</div><button class="b bs bd" style="margin-top:6px" onclick="drv('f',${i})">删除</button></div>`).join(''):'<div class="empty">还没有避坑记录<br>发布后数据差的内容记录在这里</div>'}
+
+<div style="margin-top:16px"><button class="b bo" onclick="gs(4)">← 打分发</button></div></div>`;
+}
+
+function arv(t){
+const w=t==='w';
+document.getElementById('md').innerHTML=`
+<h3 style="margin-bottom:12px">${w?'添加成功样本':'添加避坑记录'}</h3>
+<div class="tip">${w?'记录为什么这条内容好——不是"内容好"，是具体的成功原因（"开头用了XX结构"）。提炼可复用的模式。':'记录为什么这条内容败——不是"运气不好"，是具体的失败原因（"角度选错了"）。写出下次怎么避免。'}</div>
+<div class="fl"><label>内容标题</label><input type="text" id="rt" placeholder="给这条内容起个名"></div>
+<div class="fl"><label>平台</label><input type="text" id="rp" placeholder="小红书/抖音/公众号"></div>
+<div class="fl"><label>数据（曝光/收藏/转发/评论）</label><input type="text" id="rd" placeholder="比如：5000曝光 / 200收藏 / 30转发"></div>
+<div class="fl"><label>${w?'为什么好？':'为什么败？'}</label><textarea id="rwh" placeholder="${w?'具体成功原因，不是「内容好」':'具体失败原因，不是「运气不好」'}"></textarea></div>
+<div class="fl"><label>${w?'可复用模式？':'下次怎么避免？'}</label><textarea id="rht" placeholder="${w?'提炼出的可复用元素':'具体的改进动作'}"></textarea></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="b bo" onclick="cm()">取消</button><button class="b bg" onclick="srv('${t}')">保存</button></div>`;
+document.getElementById('movl').classList.add('show');
+}
+function srv(t){
+const p=cp();const r={t:document.getElementById('rt').value,pl:document.getElementById('rp').value,d:document.getElementById('rd').value};
+if(t==='w'){r.why=document.getElementById('rwh').value;r.how=document.getElementById('rht').value;p.rev.w.push(r)}
+else{r.why=document.getElementById('rwh').value;r.how=document.getElementById('rht').value;p.rev.f.push(r)}
+sv();cm();rM();
+}
+function drv(t,i){if(!confirm('删除？'))return;t==='w'?cp().rev.w.splice(i,1):cp().rev.f.splice(i,1);sv();rM()}
+
+function cm(){document.getElementById('movl').classList.remove('show');window._mi=undefined}
+
+ld();R();
+</script>
+</body>
+</html>

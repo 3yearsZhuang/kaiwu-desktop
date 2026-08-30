@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>菲茹私域运营 · 四角色讲解</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #0a0a0a;
+    color: #e8e8e8;
+    padding: 40px 20px;
+    line-height: 1.75;
+  }
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  .cover {
+    background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+    border-radius: 20px;
+    padding: 70px 60px;
+    border: 1px solid #2a2a2a;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .cover h1 {
+    font-size: 44px;
+    background: linear-gradient(135deg, #4ade80, #22d3ee);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 15px;
+    font-weight: 800;
+  }
+  .cover .sub {
+    font-size: 18px;
+    color: #999;
+    margin-bottom: 30px;
+  }
+  .cover .tags {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .cover .tag {
+    padding: 6px 16px;
+    background: rgba(74, 222, 128, 0.15);
+    color: #4ade80;
+    border-radius: 20px;
+    font-size: 14px;
+    border: 1px solid rgba(74, 222, 128, 0.3);
+  }
+  section {
+    background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+    border-radius: 16px;
+    padding: 45px 50px;
+    border: 1px solid #2a2a2a;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    margin-bottom: 30px;
+  }
+  .section-num {
+    display: inline-block;
+    font-family: monospace;
+    color: #4ade80;
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  h2 {
+    font-size: 32px;
+    color: #f0f0f0;
+    margin-bottom: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  h2 .em {
+    background: linear-gradient(135deg, #4ade80, #22d3ee);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .one-liner {
+    font-size: 19px;
+    color: #facc15;
+    padding: 20px 25px;
+    background: rgba(250, 204, 21, 0.08);
+    border-left: 4px solid #facc15;
+    border-radius: 8px;
+    margin: 20px 0 30px;
+    font-weight: 500;
+  }
+  h3 {
+    font-size: 22px;
+    color: #22d3ee;
+    margin: 35px 0 15px;
+    font-weight: 600;
+    border-bottom: 1px solid #2a2a2a;
+    padding-bottom: 10px;
+  }
+  h4 {
+    font-size: 17px;
+    color: #4ade80;
+    margin: 22px 0 10px;
+    font-weight: 600;
+  }
+  p {
+    font-size: 16px;
+    color: #cfcfcf;
+    margin-bottom: 14px;
+  }
+  ul { list-style: none; padding-left: 0; }
+  ul li {
+    padding: 8px 0 8px 25px;
+    position: relative;
+    color: #cfcfcf;
+    font-size: 16px;
+  }
+  ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: #4ade80;
+    font-weight: bold;
+  }
+  ul.checklist li::before {
+    content: '✓';
+    color: #4ade80;
+  }
+  ul.crosslist li::before {
+    content: '✕';
+    color: #f87171;
+  }
+  .quote {
+    background: rgba(74, 222, 128, 0.08);
+    border-left: 4px solid #4ade80;
+    padding: 18px 25px;
+    border-radius: 8px;
+    margin: 18px 0;
+    color: #e0e0e0;
+    font-style: italic;
+  }
+  .bad-quote {
+    background: rgba(248, 113, 113, 0.08);
+    border-left: 4px solid #f87171;
+    padding: 18px 25px;
+    border-radius: 8px;
+    margin: 18px 0;
+    color: #e0e0e0;
+    font-style: italic;
+  }
+  .skill {
+    background: rgba(34, 211, 238, 0.06);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 12px;
+    padding: 22px 25px;
+    margin: 18px 0;
+  }
+  .skill-title {
+    color: #22d3ee;
+    font-weight: 700;
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+  .skill-num {
+    display: inline-block;
+    background: #22d3ee;
+    color: #0a0a0a;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-right: 8px;
+  }
+  .law {
+    background: rgba(250, 204, 21, 0.08);
+    border: 1px solid #facc15;
+    border-radius: 12px;
+    padding: 25px;
+    margin: 20px 0;
+    text-align: center;
+  }
+  .law .title {
+    color: #facc15;
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .law .body {
+    font-size: 20px;
+    color: #f0f0f0;
+    font-weight: 600;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+  }
+  .grid-3 .item {
+    background: rgba(255,255,255,0.03);
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #2a2a2a;
+    text-align: center;
+  }
+  .grid-3 .item .icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .grid-3 .item .name {
+    color: #4ade80;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 5px;
+  }
+  .grid-3 .item .desc {
+    color: #999;
+    font-size: 13px;
+  }
+  .footer {
+    text-align: center;
+    color: #555;
+    font-size: 13px;
+    padding: 30px 0;
+    font-family: monospace;
+    letter-spacing: 2px;
+  }
+  .toc {
+    background: rgba(74, 222, 128, 0.05);
+    padding: 25px 30px;
+    border-radius: 12px;
+    border: 1px solid #2a2a2a;
+    margin: 25px 0;
+  }
+  .toc-title {
+    color: #4ade80;
+    font-weight: 700;
+    margin-bottom: 12px;
+    font-size: 16px;
+  }
+  .toc-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    font-size: 14px;
+  }
+  .toc-list li::before { color: #22d3ee; content: '◆'; }
+  .toc-list li {
+    padding: 4px 0 4px 22px;
+    font-size: 14px;
+  }
+  strong { color: #f0f0f0; }
+  .yellow { color: #facc15; }
+  .green { color: #4ade80; }
+  .red { color: #f87171; }
+  .blue { color: #22d3ee; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- 封面 -->
+<div class="cover">
+  <h1>菲茹私域运营 · 四角色</h1>
+  <div class="sub">让用户主动来问"你们有没有更系统的学习"</div>
+  <div class="tags">
+    <span class="tag">300 人私域</span>
+    <span class="tag">个微 · 无 CRM</span>
+    <span class="tag">3980 训练营</span>
+    <span class="tag">19 条技巧</span>
+  </div>
+</div>
+
+<!-- 开场 -->
+<section>
+  <div class="section-num">OPENING · 开场</div>
+  <h2>你的工作不是<span class="em">卖训练营</span></h2>
+  <p>菲茹,你接下来要负责的是微信里这 300 个人的运营。</p>
+  <p>但我要先跟你讲清楚一件事:<strong>你的工作不是卖训练营</strong>。</p>
+  <p>你听这句话可能觉得奇怪——公司让我管私域,不就是让我卖课吗?</p>
+  <p><strong>不是。</strong></p>
+  <p>你的工作是<strong>让这 300 个人慢慢信任我们,信任到位了,他们自己会来问"你们有没有更系统的学习"</strong>——到那个时候,成交是水到渠成的事。</p>
+  <p>所以我们给你定了<strong>四个角色</strong>。你把这四个角色演好,训练营每期都能满。</p>
+  <div class="toc">
+    <div class="toc-title">目录 · 四角色</div>
+    <ul class="toc-list">
+      <li>角色一:人味主理人(朋友圈)</li>
+      <li>角色二:观察期守护者(私聊)</li>
+      <li>角色三:局长(群运营)</li>
+      <li>角色四:线索识别员(转移)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 角色一 -->
+<section>
+  <div class="section-num">ROLE 01</div>
+  <h2>角色一:<span class="em">人味主理人</span></h2>
+  <div class="one-liner">朋友圈不是公司的广告牌,是菲茹这个人的人味展示场。</div>
+
+  <h3>为什么这样做</h3>
+  <p>你自己想——你朋友圈里那种每天发广告的人,你多久屏蔽他?大概率三天。</p>
+  <p>但如果一个人,她朋友圈里发的是<strong>她跟学员聊天的真实片段</strong>、<strong>她读完一本书的感想</strong>、<strong>她今天中午做饭翻车了</strong>——你会觉得这个人是个活人,你愿意看她。</p>
+  <p><strong>人味是这个时代最贵的东西。</strong> 朋友圈越像广告,死得越快。</p>
+
+  <h3>7-2-1 法则</h3>
+  <p>每发 10 条朋友圈,按这个比例:</p>
+  <ul>
+    <li><strong>7 条</strong> 是干货和洞察。AI 工具小技巧、行业观点、学员改变(脱敏处理)</li>
+    <li><strong>2 条</strong> 是你的个人日常。做饭、读书、运动、生活碎片。<strong>不要包装</strong>——粗糙一点没关系,真实最重要</li>
+    <li><strong>1 条</strong> 才是产品种草</li>
+  </ul>
+
+  <div class="law">
+    <div class="title">铁律</div>
+    <div class="body">10 条朋友圈里,最多 1 条提产品。超过这个比例,用户会屏蔽你。</div>
+  </div>
+
+  <h3>内容技巧</h3>
+
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 1</span>"活人话"判断</div>
+    <p>每条朋友圈写完,问自己一句"这句话像是活人说的,还是像公司官微说的?"</p>
+    <div class="bad-quote">
+      ❌ <strong>错误版本(广告+距离感)</strong>:"我们训练营第 X 期开始招生啦!名额有限,先到先得,快来报名!"
+    </div>
+    <div class="quote">
+      ✅ <strong>正确版本(真实+情绪)</strong>:今天跟学员聊到半夜,她跟我说:"我以前以为 AI 是工具,用了才发现它把我从重复劳动里救出来了。"<br><br>
+      挂了电话我盯着屏幕看了很久。<br><br>
+      不是因为我们又多卖了一份课——是因为 6 个月前她来找我的时候,问的是"我不懂 AI,我能学会吗"。<br><br>
+      那天我回她:"你来,我教你。"
+    </div>
+    <p>差别:错误版本是"公司在卖东西",正确版本是"一个人在讲一个真实的故事"。用户看到第一种,划走;看到第二种,会停下来,甚至会评论"这学员做啥行业的?"</p>
+  </div>
+
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 2</span>第一人称写法</div>
+    <p>朋友圈全程用"我",不要用"我们"。<strong>"我们训练营"是公司腔,"我带的训练营"是个人腔</strong>。一个字的差别,用户的感受差十万八千里。</p>
+  </div>
+
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 3</span>细节锚点</div>
+    <p>每条朋友圈必须有一个<strong>具体细节</strong>——具体时间(晚上 11 点)、具体动作(挂了电话盯着屏幕)、具体话语(她说的那句原话)。</p>
+    <p><strong>细节 = 真实感</strong>。没有细节的内容=AI 味=用户划走。</p>
+  </div>
+
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 4</span>朋友圈可见度分层</div>
+    <p>个微有"标签分组"功能。同一条朋友圈可以写两个版本的开头,<strong>针对桌游客和 AI 客分别可见</strong>:</p>
+    <ul>
+      <li>桌游客看到的版本:开头提"副业/搞钱"——钩住他的关注点</li>
+      <li>AI 客看到的版本:开头提"AI 洞察/工具"——钩住他的关注点</li>
+    </ul>
+    <p>内容主体一样,开头改两句话。<strong>工作量多 3 分钟,精准度翻 2-3 倍。</strong></p>
+  </div>
+
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 5</span>留钩子法</div>
+    <p>每条干货朋友圈结尾<strong>留一个问题或钩子</strong>,让用户有动作:</p>
+    <div class="quote">
+      "评论区扣 1,我发你完整版的 PDF。"<br>
+      "想知道具体怎么做的,私聊我。"
+    </div>
+    <p>用户一旦对你产生动作(评论/私聊),你们的关系就从"单向关注"变成"双向互动"——这是信任升级的关键一步。</p>
+  </div>
+
+  <h3>发圈节奏</h3>
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 6</span>三时段低防御窗口</div>
+    <ul>
+      <li><strong>早 8-9 点(通勤)</strong>:发轻松的(生活/碎片)</li>
+      <li><strong>午 12-13 点(午休)</strong>:发干货(工具/技巧)</li>
+      <li><strong>晚 20-22 点(放松)</strong>:发故事(学员见证/情绪内容)</li>
+    </ul>
+    <p>避开周一上午(工作忙)、晚饭点(陪家人)、深夜(打扰)。</p>
+  </div>
+</section>
+
+<!-- 角色二 -->
+<section>
+  <div class="section-num">ROLE 02</div>
+  <h2>角色二:<span class="em">观察期守护者</span></h2>
+  <div class="one-liner">加微信后的前 7 天,绝对不推销。</div>
+
+  <h3>为什么这样做</h3>
+  <p>每个加你微信的人,心里都有一个预设:"这人加我,是不是要推销?"</p>
+  <p>这个防御机制是<strong>默认开启</strong>的。<strong>前 7 天他在偷偷观察你</strong>——看你朋友圈是不是卖货机器,看你是不是那种"加了好友三天就发广告"的人。</p>
+  <p>你前 7 天一推销,他立刻把心里那个"果然是推销员"的标签给你贴上,以后你说什么他都带着防御听。</p>
+  <p>所以前 7 天,<strong>你不卖任何东西,只做三件事</strong>。</p>
+
+  <h3>三步延迟满足法</h3>
+
+  <h4>第 1 天:送价值</h4>
+  <p>加完微信立刻发一个<strong>免费价值</strong>。不是产品介绍,是一个 PDF、一个工具包、一份案例合集。</p>
+  <div class="quote">
+    "XX 哥/姐,刚加您,送您一份《AI 工具包》整理合集,是我自己用的,<strong>不聊业务</strong>,您先看。"
+  </div>
+
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 7</span>"不聊业务"四个字必须说</div>
+    <p>这四个字是反防御的关键。它传递的信号是:"我不是来卖东西的。"——你主动放弃推销权,反而建立信任。</p>
+  </div>
+
+  <h4>第 3 天:点赞 1-2 条</h4>
+  <p>不要评论,只点赞。</p>
+
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 8</span>点赞 > 评论</div>
+    <p>为什么只点赞不评论?因为<strong>点赞是最低成本的"我看见你了"</strong>。被看见的感觉,比任何内容都重要。</p>
+    <p>而评论有风险——如果对方朋友圈是伤心事(生病/工作不顺),你评论错话=情绪错位=删除。<strong>点赞永远安全</strong>。</p>
+  </div>
+
+  <h4>第 7 天:共情私聊</h4>
+  <p>基于对方朋友圈内容,发一条<strong>共情私聊</strong>。</p>
+  <div class="quote">
+    例:对方朋友圈发了带孩子去公园<br>
+    你说:"XX 姐,看你朋友圈去公园了,那个公园我也常带孩子去,周末人多吗?"
+  </div>
+
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 9</span>共情开场三要素</div>
+    <p>一句话必须包含三个要素:</p>
+    <ol style="padding-left:20px;color:#cfcfcf;">
+      <li><strong>具体细节</strong>(你看了她哪条朋友圈)——证明你真的关注她</li>
+      <li><strong>共同点</strong>(我也去过/我也遇到过)——制造同类感</li>
+      <li><strong>轻问题</strong>(周末人多吗?)——降低回复压力</li>
+    </ol>
+    <p><strong>注意</strong>:这一条私聊里<strong>不能出现任何产品字眼</strong>。一出现就崩。</p>
+  </div>
+
+  <h3>回复节奏(反常识)</h3>
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 10</span>延迟回 = 有身价</div>
+    <p><strong>不要秒回。</strong></p>
+    <p>秒回传递两个错误信号:</p>
+    <ul class="crosslist">
+      <li>"我一直在等你"——传递卑微感</li>
+      <li>"我有的是时间"——传递不专业感</li>
+    </ul>
+    <p><strong>正确做法:延迟 15 分钟到 2 小时再回。</strong></p>
+    <p>传递信号:"我有自己的事做,但我重视你,看到就回了。"</p>
+    <p><strong>稀缺性制造价值感</strong>。秒回=掉价,延迟回=有身价。</p>
+    <p><strong>例外</strong>:用户主动问具体问题(比如"训练营多少钱"),可以快一点回(5-10 分钟),这是高意向信号,再慢会凉。</p>
+  </div>
+
+  <h3>主动私聊频率</h3>
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 11</span>频率铁律</div>
+    <p><strong>除非用户先发起,否则每月主动出击不超过 2 次。</strong></p>
+    <p>超过这个频率,用户会觉得被骚扰,屏蔽你。</p>
+    <p><strong>怎么做到"少而精"?</strong> 每月主动私聊前,先翻一遍对方最近 30 天朋友圈,<strong>找共同点</strong>——共同点找不到,不要硬聊,等下个月。</p>
+  </div>
+
+  <h3>加好友第一句话</h3>
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 12</span>正确开场</div>
+    <div class="bad-quote">
+      ❌ <strong>绝对不能发</strong>:"你好,我是做 XX 的,有需要联系我。"<br>
+      这是推销员开场,触发防御机制。
+    </div>
+    <div class="quote">
+      ✅ <strong>正确开场</strong>:"XX 哥/姐,加您是因为看到您朋友圈关于 XX 的观点,特别认同。我是菲茹,但<strong>今天不聊业务,先认识一下</strong>。"
+    </div>
+    <p>承认对方 → 给价值(不聊业务)→ 留出空间。</p>
+  </div>
+</section>
+
+<!-- 角色三 -->
+<section>
+  <div class="section-num">ROLE 03</div>
+  <h2>角色三:<span class="em">局长</span></h2>
+  <div class="one-liner">群主不是销售,是话题主持人。群主越像销售,群死得越快。</div>
+
+  <h3>为什么这样做</h3>
+  <p>你自己回想一下——你加过的群里,死群是什么样的?</p>
+  <p><strong>90% 的群是这样死的:</strong></p>
+  <ul class="crosslist">
+    <li>群主每天发广告链接</li>
+    <li>群里没人说话,只有群主一个人刷屏</li>
+    <li>群成员互相不认识,没有"同类感"</li>
+    <li>每次点开群,看到的都是"XX 产品促销"</li>
+  </ul>
+  <p>最后你设了"消息免打扰",从此再也不看。</p>
+
+  <p><strong>活群是什么样的?</strong></p>
+  <ul class="checklist">
+    <li>群主不是发广告,是<strong>抛话题</strong></li>
+    <li>群成员有共同的痛点/兴趣</li>
+    <li>每周固定时间有"价值动作"</li>
+    <li>大家在群里能找到<strong>同类</strong>——"原来不止我一个人在搞 AI"</li>
+  </ul>
+
+  <h3>群的三个核心价值</h3>
+  <div class="grid-3">
+    <div class="item">
+      <div class="icon">🤝</div>
+      <div class="name">同类</div>
+      <div class="desc">"这群人跟我一样,都在学 AI"</div>
+    </div>
+    <div class="item">
+      <div class="icon">💡</div>
+      <div class="name">证明</div>
+      <div class="desc">"别人也在学,别人学了有用"</div>
+    </div>
+    <div class="item">
+      <div class="icon">🏠</div>
+      <div class="name">归属</div>
+      <div class="desc">"我属于这个圈子"</div>
+    </div>
+  </div>
+
+  <h3>节奏</h3>
+  <p>每周固定两次"价值动作":</p>
+  <ul>
+    <li><strong>周三晚 8 点</strong>:案例分享(15 分钟,讲一个学员的真实故事)</li>
+    <li><strong>周日下午</strong>:工具推荐(推荐本周好用的 AI 工具,带使用技巧)</li>
+  </ul>
+  <p><strong>禁忌</strong>:</p>
+  <ul class="crosslist">
+    <li>群内发广告链接</li>
+    <li>群内逼单("今天最后 3 个名额,快抢")</li>
+    <li>刷屏发同一条内容</li>
+  </ul>
+
+  <h3>黄金技巧:@潜水的人</h3>
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 13</span>定向 @ 激活法</div>
+    <p>每个群都有 80% 的潜水党。怎么让他们浮出来?</p>
+    <p><strong>不要群发广告,要定向 @</strong>。</p>
+    <p>每周挑 3-5 个长期潜水的人,@ 他,问一个<strong>轻问题</strong>。</p>
+    <div class="quote">
+      "@XX 哥,你之前问过 AI 做副业的事,最近试了吗?群里大家都想听你的进展。"
+    </div>
+    <p><strong>为什么这样做有效?</strong></p>
+    <p>因为<strong>被看见的感觉比内容本身重要</strong>。一个人被 @ 到,他会回复——不为内容,为自己被看见。</p>
+    <p>激活率是群发广告的 3 倍。</p>
+  </div>
+
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 14</span>@ 的三个原则</div>
+    <ol style="padding-left:20px;color:#cfcfcf;">
+      <li><strong>问轻问题,不问重问题</strong>——"最近试了吗"比"你打算报名吗"回复率高 5 倍</li>
+      <li><strong>给台阶</strong>——"群里大家都想听你的进展"给用户一个"被期待"的身份,他不得不回</li>
+      <li><strong>控制频率</strong>——每周 @ 不超过 5 个人,超过就成骚扰</li>
+    </ol>
+  </div>
+
+  <h3>抛话题技巧</h3>
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 15</span>抛话题的"黄金三问"</div>
+    <p>不要在群里抛"大家觉得 AI 怎么样"这种空泛问题,没人回。</p>
+    <p><strong>抛三个固定结构的问题</strong>:</p>
+    <ol style="padding-left:20px;color:#cfcfcf;">
+      <li><strong>"最近遇到的卡点"</strong>:"大家最近用 AI 遇到的最大卡点是什么?扣个关键词,我整理一下集中解答。"</li>
+      <li><strong>"赚钱小胜利"</strong>:"群里有多少人已经用 AI 赚到过钱(哪怕几十块)?扣个'有'让我看看👀"</li>
+      <li><strong>"工具使用心得"</strong>:"大家最近用过的最好用的 AI 工具是哪个?推荐一个。"</li>
+    </ol>
+    <p>共同点:<strong>低门槛 + 具体化 + 有答案可参考</strong>。</p>
+  </div>
+
+  <h3>群主身份设定</h3>
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 16</span>群主 ≠ 销售</div>
+    <p>群主在群里的身份不是"卖课的人",是<strong>"局长"</strong>——组织话题、维护氛围、连接成员。</p>
+    <p><strong>具体表现</strong>:</p>
+    <ul class="checklist">
+      <li>永远不在群里主动卖课(卖课在私聊)</li>
+      <li>看到有人发言,<strong>及时回应+给鼓励</strong>——"XX 这个想法很棒"</li>
+      <li>每周固定抛话题,<strong>让用户产生"群里每周都有干货"的期待</strong></li>
+    </ul>
+    <div class="law">
+      <div class="title">铁律</div>
+      <div class="body">群主越像销售,群死得越快。<br>群主越像局长,群越活,成交反而越好。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 角色四 -->
+<section>
+  <div class="section-num">ROLE 04</div>
+  <h2>角色四:<span class="em">线索识别员</span></h2>
+  <div class="one-liner">你不主动推定制化,但要识别谁该转给 huang。</div>
+
+  <h3>为什么这样做</h3>
+  <p>我们公司两条产品线:</p>
+  <ul>
+    <li><strong>3980 训练营</strong>——你负责转化</li>
+    <li><strong>锻造版定制化</strong>(客单价 3 万到几十万)——huang 负责</li>
+  </ul>
+  <p><strong>你绝对不能碰定制化的价格、方案、承诺</strong>。碰了会砸——因为定制化客户的决策周期长、信任要求高,需要 huang 亲自建立专家信任。<strong>你解释=越界=砸牌</strong>。</p>
+  <p>但是——<strong>你是离用户最近的人</strong>。你比 huang 更早知道谁有定制化需求。</p>
+  <p>所以你的任务是<strong>识别信号,转移线索</strong>。</p>
+
+  <h3>转移信号</h3>
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 17</span>信号识别清单</div>
+    <p>用户主动发出这 3 句话,立刻转:</p>
+    <ol style="padding-left:20px;color:#cfcfcf;">
+      <li><strong>"我们公司能不能做?"</strong>——用户在问企业级服务</li>
+      <li><strong>"有没有更深的合作?"</strong>——用户在问高客单价服务</li>
+      <li><strong>"你们做企业服务吗?"</strong>——用户主动问 To B 业务</li>
+    </ol>
+    <p><strong>还有一类隐晦信号</strong>——用户在私聊里提到:</p>
+    <ul class="checklist">
+      <li>"我们老板"</li>
+      <li>"我们团队"</li>
+      <li>"我手上有 XX 资源"</li>
+    </ul>
+    <p>这些都说明他不是个人用户,是潜在的企业决策者。<strong>立刻转 huang</strong>。</p>
+  </div>
+
+  <h3>转移话术</h3>
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 18</span>标准三句话</div>
+    <p>不要自己解释价格,不要自己承诺方案。用这三句话:</p>
+    <div class="quote">
+      <strong>第一句</strong>:"XX 哥/姐,这个问题深度,我让 huang 跟您聊,他这块比我专业。"<br><br>
+      <strong>第二句</strong>:"我推他微信给您,您直接加他,提我的名字就行。"<br><br>
+      <strong>第三句</strong>(发给 huang):"huang,XX 客户问到定制化,我推你了。他的情况是 XX 行业/XX 资源/XX 需求,你跟进一下。"
+    </div>
+    <p><strong>铁律</strong>:</p>
+    <ul class="crosslist">
+      <li>不解释价格</li>
+      <li>不解释方案</li>
+      <li>不承诺任何东西</li>
+    </ul>
+    <p><strong>转移=你的工作完成。</strong> 后面交给 huang。</p>
+  </div>
+
+  <h3>识别 B-高手</h3>
+  <div class="skill">
+    <div class="skill-title"><span class="skill-num">技巧 19</span>高手识别+诚实转移</div>
+    <p>有一类用户——他对 AI 的理解比你深,问的问题你答不上来。</p>
+    <p><strong>这类人绝对不能推销</strong>。一推销,他会觉得"你不懂还来卖我",立刻拉黑。</p>
+    <p><strong>怎么办?</strong></p>
+    <p>识别出来,<strong>主动转给 huang</strong>。话术:</p>
+    <div class="quote">
+      "XX 哥,您对 AI 的理解比我深多了,我聊不透,我让 huang 跟您聊,他对这块更专业。"
+    </div>
+    <p><strong>这种诚实反而加分</strong>——你承认自己不懂=他信任你。</p>
+  </div>
+</section>
+
+<!-- 收尾 -->
+<section>
+  <div class="section-num">SUMMARY · 收尾</div>
+  <h2>四角色<span class="em">总结</span></h2>
+  <ol style="padding-left:25px;color:#cfcfcf;font-size:17px;line-height:2.2;">
+    <li><strong class="green">人味主理人</strong>——朋友圈按 7-2-1 发,让人味成为核心</li>
+    <li><strong class="green">观察期守护者</strong>——加人后前 7 天不卖,只送价值、点赞、共情</li>
+    <li><strong class="green">局长</strong>——群不是卖货场,是关系场。抛话题、不要刷广告</li>
+    <li><strong class="green">线索识别员</strong>——听到定制化信号立刻转 huang,不自己接</li>
+  </ol>
+  <div class="law" style="margin-top:35px;">
+    <div class="title">核心理念</div>
+    <div class="body">这四个角色做好,训练营每期都能满。<br>不是靠你逼单,是靠用户自己想来。</div>
+  </div>
+</section>
+
+<!-- 19条技巧清单 -->
+<section>
+  <div class="section-num">CHEATSHEET · 19 条技巧速查</div>
+  <h2>技巧<span class="em">速查清单</span></h2>
+
+  <h3>朋友圈 6 条</h3>
+  <ul>
+    <li><strong>技巧 1</strong>: "活人话"判断标准</li>
+    <li><strong>技巧 2</strong>: 第一人称写法(我 > 我们)</li>
+    <li><strong>技巧 3</strong>: 细节锚点(时间/动作/话语)</li>
+    <li><strong>技巧 4</strong>: 朋友圈可见度分层</li>
+    <li><strong>技巧 5</strong>: 留钩子法(评论区扣字/私聊)</li>
+    <li><strong>技巧 6</strong>: 三时段低防御窗口</li>
+  </ul>
+
+  <h3>私聊 6 条</h3>
+  <ul>
+    <li><strong>技巧 7</strong>: "不聊业务"四个字</li>
+    <li><strong>技巧 8</strong>: 点赞 > 评论</li>
+    <li><strong>技巧 9</strong>: 共情开场三要素</li>
+    <li><strong>技巧 10</strong>: 延迟回 = 有身价(15 分钟-2 小时)</li>
+    <li><strong>技巧 11</strong>: 频率铁律(每月最多 2 次主动)</li>
+    <li><strong>技巧 12</strong>: 正确开场(承认对方→给价值→留空间)</li>
+  </ul>
+
+  <h3>群运营 4 条</h3>
+  <ul>
+    <li><strong>技巧 13</strong>: 定向 @ 激活法</li>
+    <li><strong>技巧 14</strong>: @ 的三个原则(轻问题/给台阶/控频率)</li>
+    <li><strong>技巧 15</strong>: 抛话题黄金三问</li>
+    <li><strong>技巧 16</strong>: 群主 ≠ 销售,是局长</li>
+  </ul>
+
+  <h3>线索转移 3 条</h3>
+  <ul>
+    <li><strong>技巧 17</strong>: 信号识别清单(3 句话+3 类隐晦信号)</li>
+    <li><strong>技巧 18</strong>: 标准三句话转移话术</li>
+    <li><strong>技巧 19</strong>: B-高手识别+诚实转移</li>
+  </ul>
+</section>
+
+<div class="footer">
+  菲茹私域运营 · 四角色讲解 · 2026
+</div>
+
+</div>
+</body>
+</html>

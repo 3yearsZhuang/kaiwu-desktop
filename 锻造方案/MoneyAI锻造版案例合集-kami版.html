@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     MoneyAI 锻造版 · 企业案例合集 v3
+     行业范式:左右分栏(左叙事60% + 右大数字数据40%)
+     参考:Visme Hospitality / Fintech One-Pager Case Study
+     kami 暖羊皮纸 design tokens · Playwright 渲染
+     ============================================================ -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>MoneyAI 锻造版 · 企业案例合集</title>
+<meta name="author" content="MoneyAI">
+<meta name="description" content="MoneyAI 锻造版 7 个企业案例合集:从诊断到锻造,全程陪跑。">
+<meta name="keywords" content="MoneyAI,锻造版,AI员工,企业案例,智能体">
+<meta name="generator" content="Kami">
+<style>
+  @font-face { font-family:"TsangerJinKai02"; src:url("fonts/TsangerJinKai02-W04.ttf") format("truetype"); font-weight:400; font-style:normal; }
+  @font-face { font-family:"TsangerJinKai02"; src:url("fonts/TsangerJinKai02-W05.ttf") format("truetype"); font-weight:500; font-style:normal; }
+
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --parchment: #f5f4ed;
+    --ivory:     #faf9f5;
+    --near-black:#141413;
+    --dark-warm: #3d3d3a;
+    --olive:     #504e49;
+    --stone:     #6b6a64;
+    --brand:     #1B365D;
+    --brand-deep:#a64f33;
+    --border:    #d8d5c8;
+    --serif: "TsangerJinKai02", "Source Han Serif SC", "Noto Serif SC", "Songti SC", STSong, Georgia, serif;
+  }
+
+  html, body { background: var(--parchment); }
+  body { color: var(--near-black); font-family: var(--serif); font-size: 10pt; line-height: 1.5; letter-spacing: 0.3pt; }
+
+  .sheet { width:210mm; height:297mm; padding:16mm 18mm 14mm; page-break-after:always; position:relative; background:var(--parchment); overflow:hidden; }
+  .sheet:last-child { page-break-after:auto; }
+
+  /* ═══════ 封面 ═══════ */
+  .cover { display:flex; flex-direction:column; justify-content:space-between; padding:26mm 22mm; }
+  .cover-top { font-size:9.5pt; color:var(--brand); letter-spacing:3pt; font-weight:500; }
+  .cover-center { display:flex; flex-direction:column; gap:16pt; }
+  .cover-name { font-size:48pt; font-weight:500; line-height:1.1; color:var(--near-black); letter-spacing:1pt; }
+  .cover-tagline { font-size:15pt; color:var(--olive); line-height:1.55; max-width:80%; }
+  .cover-line { width:72pt; height:1.6pt; background:var(--brand); margin-top:16pt; }
+  .cover-cases { margin-top:26pt; }
+  .ci-row { display:grid; grid-template-columns:40pt 1fr auto; gap:16pt; align-items:baseline; padding:8pt 0; border-bottom:0.4pt solid var(--border); }
+  .ci-row:last-child { border-bottom:none; }
+  .ci-no { font-size:14pt; color:var(--brand); font-weight:500; font-variant-numeric:tabular-nums; }
+  .ci-name { font-size:12pt; color:var(--near-black); font-weight:500; }
+  .ci-tag { font-size:9pt; color:var(--stone); letter-spacing:0.5pt; }
+  .cover-meta { display:flex; justify-content:space-between; align-items:flex-end; font-size:9.5pt; color:var(--stone); }
+  .cover-meta strong { color:var(--dark-warm); font-weight:500; }
+  .cover-stats { display:flex; padding-top:14pt; margin-top:16pt; border-top:0.5pt solid var(--border); }
+  .cover-stats > div { flex:1; }
+  .cover-stats > div b { display:block; font-size:21pt; color:var(--brand); font-weight:500; line-height:1.1; }
+  .cover-stats > div span { font-size:8.5pt; color:var(--stone); letter-spacing:0.5pt; }
+
+  /* ═══════ 案例页:左右分栏(放大版,铺满 A4) ═══════ */
+  .sheet.case { height:297mm; min-height:297mm; }
+  .case { display:grid; grid-template-columns: 60fr 40fr; grid-template-rows: auto 1fr; gap:0 10mm; height:100%; min-height:0; }
+
+  .case-top { grid-column:1 / -1; display:flex; justify-content:space-between; align-items:baseline; font-size:9pt; color:var(--stone); letter-spacing:1.2pt; padding-bottom:11pt; border-bottom:0.4pt solid var(--border); }
+  .case-top .left { color:var(--brand); font-weight:500; }
+  .case-top .right b { color:var(--brand); }
+
+  /* —— 左栏:叙事 —— */
+  .narrative { display:flex; flex-direction:column; padding-top:20pt; height:100%; min-height:0; }
+  .case-num { font-size:12pt; color:var(--brand); font-weight:500; letter-spacing:1pt; margin-bottom:6pt; }
+  .case-title { font-size:22pt; font-weight:500; color:var(--near-black); line-height:1.3; margin-bottom:10pt; }
+  .case-sub { font-size:10.5pt; color:var(--olive); line-height:1.7; padding-bottom:18pt; border-bottom:0.4pt solid var(--border); }
+
+  .nsec { padding: 14pt 0; border-bottom:0.4pt solid var(--border); flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .nsec:last-of-type { border-bottom:none; }
+  .nsec-title { font-size:9pt; font-weight:500; color:var(--brand); letter-spacing:2pt; margin-bottom:10pt; display:flex; align-items:center; gap:7pt; }
+  .nsec-title:before { content:""; width:14pt; height:1.4pt; background:var(--brand); display:inline-block; }
+  .nsec ul { list-style:none; }
+  .nsec ul li { font-size:10.5pt; line-height:1.65; color:var(--dark-warm); padding-left:13pt; position:relative; margin-bottom:7pt; }
+  .nsec ul li:last-child { margin-bottom:0; }
+  .nsec.pain ul li:before { content:"—"; position:absolute; left:0; top:0; color:var(--brand-deep); }
+  .nsec.need ul li:before { content:"+"; position:absolute; left:0; top:0; color:var(--brand); font-weight:500; }
+  .nsec.sol ul { display:flex; flex-direction:column; gap:6pt; }
+  .nsec.sol ul li { padding-left:0; margin-bottom:0; font-size:10.3pt; line-height:1.6; }
+  .nsec.sol ul li:before { content:none; }
+  .nsec.sol ul li b { color:var(--brand); font-weight:500; }
+  .nsec ul li b { color:var(--near-black); font-weight:500; }
+  .nsec ul li em { font-style:normal; color:var(--brand); font-weight:500; }
+
+  /* —— 右栏:数据(报价 + 大数字卡片,撑满高度) —— */
+  .data-col { display:flex; flex-direction:column; padding-top:20pt; padding-left:10mm; border-left:0.4pt solid var(--border); height:100%; min-height:0; }
+
+  .price-card { padding-bottom:20pt; border-bottom:0.4pt solid var(--border); }
+  .price-card .pl { font-size:8pt; color:var(--stone); letter-spacing:1.5pt; margin-bottom:5pt; }
+  .price-card .num { font-size:40pt; font-weight:500; color:var(--brand-deep); line-height:1; font-variant-numeric:tabular-nums; }
+  .price-card .num small { font-size:17pt; }
+  .price-card .orig { font-size:9pt; color:var(--stone); text-decoration:line-through; margin-top:6pt; }
+  .price-card .tag { font-size:8.5pt; color:var(--brand); letter-spacing:0.5pt; margin-top:9pt; }
+
+  .result-title { font-size:9pt; font-weight:500; color:var(--brand); letter-spacing:2pt; margin:20pt 0 4pt; display:flex; align-items:center; gap:7pt; }
+  .result-title:before { content:""; width:14pt; height:1.4pt; background:var(--brand); display:inline-block; }
+
+  .metric-list { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+  .metric-card { padding:10pt 0; border-bottom:0.4pt solid var(--border); flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .metric-card:last-of-type { border-bottom:none; }
+  .metric-value { font-size:30pt; font-weight:500; color:var(--brand); line-height:1.05; font-variant-numeric:tabular-nums; }
+  .metric-label { font-size:9.5pt; color:var(--olive); margin-top:5pt; line-height:1.4; }
+
+  .pagefoot { position:absolute; bottom:7mm; left:18mm; right:18mm; display:flex; justify-content:space-between; font-size:7.5pt; color:var(--stone); letter-spacing:1pt; padding-top:5pt; border-top:0.3pt solid var(--border-soft); }
+
+  /* ═══════ 封底 ═══════ */
+  .back-cover { display:flex; flex-direction:column; justify-content:center; padding:34mm 22mm; }
+  .back-eyebrow { font-size:9.5pt; color:var(--brand); letter-spacing:3pt; margin-bottom:16pt; }
+  .back-title { font-size:38pt; font-weight:500; line-height:1.15; color:var(--near-black); margin-bottom:18pt; }
+  .back-line { width:72pt; height:1.6pt; background:var(--brand); margin-bottom:24pt; }
+  .back-lead { font-size:13pt; color:var(--dark-warm); line-height:1.7; max-width:84%; margin-bottom:30pt; }
+  .promise { display:grid; grid-template-columns:1fr 1fr 1fr; gap:20pt; margin-bottom:30pt; }
+  .promise div { border-left:1.6pt solid var(--brand); padding-left:11pt; }
+  .promise div b { display:block; font-size:11pt; color:var(--brand); font-weight:500; margin-bottom:5pt; }
+  .promise div span { font-size:9pt; color:var(--olive); line-height:1.5; }
+  .back-contact { font-size:10.5pt; color:var(--dark-warm); line-height:1.9; border-top:0.5pt solid var(--border); padding-top:16pt; }
+  .back-contact div { display:flex; }
+  .back-contact strong { color:var(--stone); font-weight:500; letter-spacing:0.5pt; min-width:48pt; display:inline-block; }
+</style>
+</head>
+<body>
+
+<!-- ═══════ 封面 ═══════ -->
+<div class="sheet cover">
+  <div class="cover-top">MONEYAI · FORGE DIVISION · 2026</div>
+  <div class="cover-center">
+    <div class="cover-name">锻造版<br>企业案例合集</div>
+    <div class="cover-tagline">这不是一套软件,是一支会自运转的 AI 员工矩阵。从诊断、锻造、部署到团队培训,全程陪跑。</div>
+    <div class="cover-line"></div>
+    <div class="cover-cases">
+      <div class="ci-row"><div class="ci-no">01</div><div class="ci-name">大健康 · AI 数字员工定制</div><div class="ci-tag">功能医学 / 营养学团队</div></div>
+      <div class="ci-row"><div class="ci-no">02</div><div class="ci-name">口吃疗愈 AI 智能体</div><div class="ci-tag">创业公司 · MVP 验证</div></div>
+      <div class="ci-row"><div class="ci-no">03</div><div class="ci-name">NEXUS · 100 店运营中枢</div><div class="ci-tag">线上打印行业头部</div></div>
+      <div class="ci-row"><div class="ci-no">04</div><div class="ci-name">RESEARCH · 医疗调研中枢</div><div class="ci-tag">多医院调研执行</div></div>
+      <div class="ci-row"><div class="ci-no">05</div><div class="ci-name">ORION · 电商内容中枢</div><div class="ci-tag">内容+投流+拆解闭环</div></div>
+      <div class="ci-row"><div class="ci-no">06</div><div class="ci-name">母婴 · AI 智能动销系统</div><div class="ci-tag">省级代理 · 200 导购</div></div>
+      <div class="ci-row"><div class="ci-no">07</div><div class="ci-name">乾动深海大黄鱼 · 品牌 0-1</div><div class="ci-tag">千亿赛道品牌操盘</div></div>
+    </div>
+  </div>
+  <div class="cover-stats" style="margin-top:auto;">
+    <div><b>7</b><span>企业案例</span></div>
+    <div><b>6</b><span>行业赛道</span></div>
+    <div><b>300+</b><span>品牌服务经验</span></div>
+    <div><b>30-90</b><span>天极速交付</span></div>
+  </div>
+</div>
+
+<!-- ═══════ 案例 1 · 大健康 ═══════ -->
+<div class="sheet case">
+  <div class="case-top"><div class="left">MoneyAI · 锻造版案例</div><div class="right">CASE 01 · <b>大健康</b> · CONFIDENTIAL</div></div>
+
+  <div class="narrative">
+    <div class="case-num">CASE 01 · 大健康产业</div>
+    <div class="case-title">5 个 AI 数字员工,替掉一支高薪内容+客服团队</div>
+    <div class="case-sub">产品需要功能医学专业知识,但知识锁在少数人脑子里——内容产出为 0、客户应答不专业、人效低无法复制。锻造 5 个永不离职的 AI 员工,10 天上岗。</div>
+
+    <div class="nsec pain">
+      <div class="nsec-title">经营痛点</div>
+      <ul>
+        <li><b>内容产出为 0</b>:图文视频能力差,想做一直没启动</li>
+        <li><b>客户应答不专业</b>:产品需功能医学知识,员工不爱学记不住</li>
+        <li><b>人效低难复制</b>:每周 20h 耗在重复工作,人走知识丢</li>
+      </ul>
+    </div>
+    <div class="nsec need">
+      <div class="nsec-title">核心需求</div>
+      <ul>
+        <li>内容产出 <b>0 → 日更 1-3 篇</b>专业科普</li>
+        <li>客户应答<em>秒级、专业、标准化</em></li>
+        <li>新人培训即问即答,<b>3 天上手</b></li>
+      </ul>
+    </div>
+    <div class="nsec sol">
+      <div class="nsec-title">锻造方案</div>
+      <ul>
+        <li><b>① 小创</b>　内容创作,知识库驱动日更图文/视频</li>
+        <li><b>② 小答</b>　客户应答,功能医学知识库内置,企微秒回</li>
+        <li><b>③ 小服</b>　售后客服,回访关怀自动化,健康周期推复购</li>
+        <li><b>④ 小知</b>　培训助手,新人即问即答,知识沉淀资产</li>
+        <li><b>⑤ 小数</b>　数据日报,每日晨间推送关键数据</li>
+        <li><b>底座</b>　企微+钉钉双端 · 30 套 Prompt 模板</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="data-col">
+    <div class="price-card">
+      <div class="pl">FORGE PRICE</div>
+      <div class="num">8.8<small>万</small></div>
+      <div class="tag">2 个月制作周期 · 一次性买断</div>
+    </div>
+    <div class="result-title">预期结果</div>
+    <div class="metric-list"><div class="metric-card"><div class="metric-value">9.6-27.6万</div><div class="metric-label">年化人力成本节省</div></div>
+    <div class="metric-card"><div class="metric-value">2-4 月</div><div class="metric-label">投资回报周期</div></div>
+    <div class="metric-card"><div class="metric-value">+10%</div>    </div><div class="metric-label">客户满意度提升</div></div>
+  </div>
+  <div class="pagefoot"><span>MONEYAI · FORGE DIVISION</span><span>02 / 09</span></div>
+</div>
+
+<!-- ═══════ 案例 2 · 口吃疗愈 ═══════ -->
+<div class="sheet case">
+  <div class="case-top"><div class="left">MoneyAI · 锻造版案例</div><div class="right">CASE 02 · <b>AI 疗愈 / C 端</b> · CONFIDENTIAL</div></div>
+
+  <div class="narrative">
+    <div class="case-num">CASE 02 · AI 疗愈 · 创业公司</div>
+    <div class="case-title">口吃疗愈 AI 智能体,60 天最低成本验证商业模式</div>
+    <div class="case-sub">客户需求文档极其专业——明确砍掉 8 类复杂功能,只保留 4 个核心闭环。这不是"少做",是"做对"。用 MVP 帮其快速验证用户是否愿意付费。</div>
+
+    <div class="nsec pain">
+      <div class="nsec-title">经营痛点</div>
+      <ul>
+        <li><b>商业模式未验证</b>:不确定用户是否愿为口吃疗愈 AI 付费</li>
+        <li><b>预算有限</b>:不能一上来投完整版,风险太高</li>
+        <li><b>领域知识壁垒</b>:矫正是专业言语康复方法论,非 AI 自悟</li>
+      </ul>
+    </div>
+    <div class="nsec need">
+      <div class="nsec-title">核心需求</div>
+      <ul>
+        <li>60 工作日交付<b>可上线、可付费、可反馈</b> MVP</li>
+        <li>严格遵循文档:<em>测评+矫正+心理陪伴+复盘</em>四闭环</li>
+        <li>固定疗愈人设:温柔、零评判、不催促</li>
+      </ul>
+    </div>
+    <div class="nsec sol">
+      <div class="nsec-title">锻造方案</div>
+      <ul>
+        <li><b>① 固定疗愈人设</b>　100+ 负面 prompt 拦截 + 输出过滤三重防御</li>
+        <li><b>② 基础口吃测评</b>　20-30 秒说话,识别首字难发/重复/急促三型</li>
+        <li><b>③ 三大矫正训练</b>　轻柔起音+匀速降速+腹式呼吸,固定 SOP</li>
+        <li><b>④ 每日闭环复盘</b>　8-12 分钟轻量训练,极简三问复盘</li>
+        <li><b>技术护城河</b>　英文模型迁移 + 中文规则引擎双轨</li>
+        <li><b>演进</b>　V1 验证 → V2 数据驱动 → V3 完整生态</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="data-col">
+    <div class="price-card">
+      <div class="pl">FORGE PRICE · V1.0 MVP</div>
+      <div class="num">13.8<small>万</small></div>
+      <div class="tag">60 天交付 · 70% 首款 · 30% 验收</div>
+    </div>
+    <div class="result-title">预期结果</div>
+    <div class="metric-list"><div class="metric-card"><div class="metric-value">60 天</div><div class="metric-label">MVP 上线 · 可付费</div></div>
+    <div class="metric-card"><div class="metric-value">跑通</div><div class="metric-label">商业模式验证</div></div>
+    <div class="metric-card"><div class="metric-value">8.5 折</div>    </div><div class="metric-label">V2 升级优惠</div></div>
+  </div>
+  <div class="pagefoot"><span>MONEYAI · FORGE DIVISION</span><span>03 / 09</span></div>
+</div>
+
+<!-- ═══════ 案例 3 · NEXUS 打印 ═══════ -->
+<div class="sheet case">
+  <div class="case-top"><div class="left">MoneyAI · 锻造版案例</div><div class="right">CASE 03 · <b>线上打印行业头部</b> · CONFIDENTIAL</div></div>
+
+  <div class="narrative">
+    <div class="case-num">CASE 03 · 线上打印行业头部</div>
+    <div class="case-title">把 100 家店客服重构成 1 套 AI 运营中枢</div>
+    <div class="case-sub">客服、培训、驻场三链路全部依赖人力驱动,单点优化都是治标。NEXUS AI OPS 把整套运营从人力驱动重构为 AI 驱动,90 天交付。</div>
+
+    <div class="nsec pain">
+      <div class="nsec-title">经营痛点</div>
+      <ul>
+        <li><b>客服黑洞</b>:6 平台 100+ 店反复切换,漏回错回→差评降权</li>
+        <li><b>培训黑洞</b>:每招一波从头培训,离职带走经验,服务参差</li>
+        <li><b>驻场红线</b>:大厂要求固定城市配客服,人力跟不上威胁续约</li>
+      </ul>
+    </div>
+    <div class="nsec need">
+      <div class="nsec-title">核心需求</div>
+      <ul>
+        <li>1 个工作台统管 <b>6 平台 100+ 店</b>,免切换</li>
+        <li>AI 客服全平台响应 <em>&lt; 3 秒</em>,7×24h 不间断</li>
+        <li>新员工上岗 <b>14 天 → 7 天</b></li>
+      </ul>
+    </div>
+    <div class="nsec sol">
+      <div class="nsec-title">锻造方案</div>
+      <ul>
+        <li><b>① 客服聚合舱</b>　6 平台 100+ 店一个工作台统管</li>
+        <li><b>② 培训学院</b>　岗位知识图谱 + AI 模拟演练 + 上岗认证</li>
+        <li><b>③ 驻场指挥中心</b>　大厂合作城市级部署 + SLA 监控</li>
+        <li><b>④ 三轨智能路由</b>　直连 ≥85% + 联邦 60-75% + 协同提效 3-5 倍</li>
+        <li><b>⑤ 知识三段交付</b>　通用层 + 共建层 30 天 + 持续深化</li>
+        <li><b>底座</b>　Claude SDK + OpenClaw 30 万 Stars 开源底座</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="data-col">
+    <div class="price-card">
+      <div class="pl">FORGE PRICE</div>
+      <div class="num">48.8<small>万</small></div>
+      <div class="tag">90 天交付 · 70% 首款 · 30% 验收</div>
+    </div>
+    <div class="result-title">预期结果</div>
+    <div class="metric-list"><div class="metric-card"><div class="metric-value">-60%</div><div class="metric-label">客服人力成本</div></div>
+    <div class="metric-card"><div class="metric-value">3-5 倍</div><div class="metric-label">坐席效率提升</div></div>
+    <div class="metric-card"><div class="metric-value">3 倍+</div>    </div><div class="metric-label">资本估值溢价</div></div>
+  </div>
+  <div class="pagefoot"><span>MONEYAI · FORGE DIVISION</span><span>04 / 09</span></div>
+</div>
+
+<!-- ═══════ 案例 4 · RESEARCH 调研 ═══════ -->
+<div class="sheet case">
+  <div class="case-top"><div class="left">MoneyAI · 锻造版案例</div><div class="right">CASE 04 · <b>医疗调研公司</b> · CONFIDENTIAL</div></div>
+
+  <div class="narrative">
+    <div class="case-num">CASE 04 · 医疗调研公司</div>
+    <div class="case-title">让 AI 替您完成所有调研执行,老旧系统痛点一次清零</div>
+    <div class="case-sub">多医院话术频繁切换、问卷数据散落拼凑、合规审计压力陡增。RESEARCH NEXUS OS 四大中枢咬合,从拨号到归档人工不碰数据。</div>
+
+    <div class="nsec pain">
+      <div class="nsec-title">经营痛点</div>
+      <ul>
+        <li><b>话术切换</b>:多医院频繁切换,工时 30%+ 被消耗,版本错乱</li>
+        <li><b>数据散落</b>:归档耗时 2-3 天/项目,甲方交付手忙脚乱</li>
+        <li><b>合规致命</b>:审计不通过→续约风险→医院甲方流失</li>
+      </ul>
+    </div>
+    <div class="nsec need">
+      <div class="nsec-title">核心需求</div>
+      <ul>
+        <li>多医院话术<em>一键切换</em>,Git 级回滚可 A/B 测试</li>
+        <li>AI 全自动执行:拨号+问答+归档,<b>零人工干预</b></li>
+        <li>医疗合规内置:脱敏+留痕+审计,<em>100% 可追溯</em></li>
+      </ul>
+    </div>
+    <div class="nsec sol">
+      <div class="nsec-title">锻造方案</div>
+      <ul>
+        <li><b>① 医院话术中枢</b>　独立主体 + 一键切换 + Git 级版本树</li>
+        <li><b>② 调研执行舱</b>　AI 拨号 + AI 问答(懂医疗术语)+ AI 归档</li>
+        <li><b>③ 数据归集舱</b>　五元组 P+R+S+H+T 实时绑定,一键导出</li>
+        <li><b>④ 合规审计中心</b>　包裹全程:自动脱敏 + 留痕 + 审计报告</li>
+        <li><b>调研智能层</b>　医疗问卷语义引擎 + 情绪感知</li>
+        <li><b>底座</b>　Claude Agent SDK + Multi-Agent Runtime</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="data-col">
+    <div class="price-card">
+      <div class="pl">FORGE PRICE</div>
+      <div class="num">23.8<small>万</small></div>
+      <div class="tag">90 天交付 · 70% 首款 · 30% 验收</div>
+    </div>
+    <div class="result-title">预期结果</div>
+    <div class="metric-list"><div class="metric-card"><div class="metric-value">5 倍+</div><div class="metric-label">坐席效率提升</div></div>
+    <div class="metric-card"><div class="metric-value">100%</div><div class="metric-label">合规审计通过</div></div>
+    <div class="metric-card"><div class="metric-value">0 人工</div>    </div><div class="metric-label">数据归档干预</div></div>
+  </div>
+  <div class="pagefoot"><span>MONEYAI · FORGE DIVISION</span><span>05 / 09</span></div>
+</div>
+
+<!-- ═══════ 案例 5 · ORION 电商 ═══════ -->
+<div class="sheet case">
+  <div class="case-top"><div class="left">MoneyAI · 锻造版案例</div><div class="right">CASE 05 · <b>电商公司</b> · CONFIDENTIAL</div></div>
+
+  <div class="narrative">
+    <div class="case-num">CASE 05 · 电商公司</div>
+    <div class="case-title">把内容生产、投流策略、爆款拆解装进同一个操作系统</div>
+    <div class="case-sub">内容靠人灵感、投流靠人工盯盘、爆款经验留不下。ORION CONTENT OS 三轨原生闭环,90 天建一道别人买不到的内容护城河。</div>
+
+    <div class="nsec pain">
+      <div class="nsec-title">经营痛点</div>
+      <ul>
+        <li><b>内容靠人灵感</b>:产能瓶颈在"人",无法规模化,质量参差</li>
+        <li><b>投流靠人工</b>:投手盯盘调价,打盹/情绪化/漏数据</li>
+        <li><b>爆款留不下</b>:爆过的结构无法复用,经验随员工流失</li>
+      </ul>
+    </div>
+    <div class="nsec need">
+      <div class="nsec-title">核心需求</div>
+      <ul>
+        <li>员工发图,AI 自动拆解脚本+<em>批量生成 N 条视频</em></li>
+        <li>千川 API AI 投流:自动加投/减缓/止损,比人工稳</li>
+        <li>爆款 <b>5 层结构化拆解</b>沉淀私有方法论</li>
+      </ul>
+    </div>
+    <div class="nsec sol">
+      <div class="nsec-title">锻造方案</div>
+      <ul>
+        <li><b>α 图生视频</b>　ComfyUI + Pixelle-Video,Multi-Agent 编排</li>
+        <li><b>β 投流中枢</b>　千川 OpenAPI 封装,ROI 实时调控</li>
+        <li><b>γ 爆款沉淀</b>　5 层拆解(钩子/痛点/产品/情绪/CTA)</li>
+        <li><b>闭环反馈</b>　投流数据反向喂给拆解,每周迭代</li>
+        <li><b>不可替代</b>　SaaS 不能闭环 · 外包调性难统一</li>
+        <li><b>底座</b>　Claude SDK + Multi-Agent + Rust/Node</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="data-col">
+    <div class="price-card">
+      <div class="pl">FORGE PRICE</div>
+      <div class="num">25.8<small>万</small></div>
+      <div class="tag">90 天交付 · 70% 首款 · 30% 验收</div>
+    </div>
+    <div class="result-title">预期结果</div>
+    <div class="metric-list"><div class="metric-card"><div class="metric-value">10 倍</div><div class="metric-label">内容产能放大</div></div>
+    <div class="metric-card"><div class="metric-value">7×24h</div><div class="metric-label">ROI 自治调控</div></div>
+    <div class="metric-card"><div class="metric-value">专属</div>    </div><div class="metric-label">方法论护城河</div></div>
+  </div>
+  <div class="pagefoot"><span>MONEYAI · FORGE DIVISION</span><span>06 / 09</span></div>
+</div>
+
+<!-- ═══════ 案例 6 · 母婴 ═══════ -->
+<div class="sheet case">
+  <div class="case-top"><div class="left">MoneyAI · 锻造版案例</div><div class="right">CASE 06 · <b>母婴供应链省级代理</b> · CONFIDENTIAL</div></div>
+
+  <div class="narrative">
+    <div class="case-num">CASE 06 · 母婴供应链省级代理</div>
+    <div class="case-title">AI 智能动销系统,内容生产 + 本地获客双引擎协同</div>
+    <div class="case-sub">导购不会创作内容、获客散落平台、客户资产沉淀不到公司。用 AI 赋能导购团队,6 周交付从内容到 SCRM 的完整动销链路。</div>
+
+    <div class="nsec pain">
+      <div class="nsec-title">经营痛点</div>
+      <ul>
+        <li><b>导购动销弱</b>:不会拍不会写,人工 2 小时/条,日更困难</li>
+        <li><b>获客散</b>:抖音/视频号流量无法精准导入就近门店</li>
+        <li><b>客资不沉淀</b>:线索散落个人微信,离职带走客户</li>
+      </ul>
+    </div>
+    <div class="nsec need">
+      <div class="nsec-title">核心需求</div>
+      <ul>
+        <li>AI 内容引擎:选品+脚本+数字人,<em>5 分钟完成日更</em></li>
+        <li>LBS 同城获客:流量精准导入就近门店 POI</li>
+        <li>企微 SCRM:客资强制沉淀,<b>离职继承零流失</b></li>
+      </ul>
+    </div>
+    <div class="nsec sol">
+      <div class="nsec-title">锻造方案</div>
+      <ul>
+        <li><b>① 内容引擎</b>　智能选品 + 脚本生成 + 数字人 + 一键成片</li>
+        <li><b>② 获客引擎</b>　同城流量对接 + POI 挂载 + AI 话术辅助</li>
+        <li><b>③ 企微 SCRM 桥</b>　客资沉淀 + 离职继承 + 孕期/月龄精准</li>
+        <li><b>④ 数据看板</b>　导购绩效 + 门店动销 + 管理驾驶舱三层</li>
+        <li><b>三端形态</b>　导购端 + 管理端 + Web 后台</li>
+        <li><b>底座</b>　Taro/Uni-app + LangChain RAG + DeepSeek/GLM</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="data-col">
+    <div class="price-card">
+      <div class="pl">FORGE PRICE</div>
+      <div class="num">18.8<small>万</small></div>
+      <div class="tag">45 天交付 · 70% 首款 · 30% 验收</div>
+    </div>
+    <div class="result-title">预期结果</div>
+    <div class="metric-list"><div class="metric-card"><div class="metric-value">5 分钟</div><div class="metric-label">导购日更内容</div></div>
+    <div class="metric-card"><div class="metric-value">0 流失</div><div class="metric-label">客资强制沉淀</div></div>
+    <div class="metric-card"><div class="metric-value">200 导购</div>    </div><div class="metric-label">同时赋能上线</div></div>
+  </div>
+  <div class="pagefoot"><span>MONEYAI · FORGE DIVISION</span><span>07 / 09</span></div>
+</div>
+
+<!-- ═══════ 案例 7 · 乾动黄鱼 ═══════ -->
+<div class="sheet case">
+  <div class="case-top"><div class="left">MoneyAI · 锻造版案例</div><div class="right">CASE 07 · <b>深海大黄鱼养殖</b> · CONFIDENTIAL</div></div>
+
+  <div class="narrative">
+    <div class="case-num">CASE 07 · 乾动海上粮仓</div>
+    <div class="case-title">千亿黄鱼赛道有品类无品牌,12 个月锻造一个叫得出的名字</div>
+    <div class="case-sub">产品力行业顶尖(央视报道+农业农村部观摩+有机无抗),但消费者端零感知。AI 驱动抖音+小红书双引擎,把被锁在深海的品牌金矿翻译给消费者。</div>
+
+    <div class="nsec pain">
+      <div class="nsec-title">经营痛点</div>
+      <ul>
+        <li><b>有品类无品牌</b>:千亿赛道,消费者买鱼只看价不看品牌</li>
+        <li><b>产品力零感知</b>:技术能讲 100 个故事,消费者一个没听到</li>
+        <li><b>窗口在关闭</b>:盒马/京东加码,先发优势约值 2000 万</li>
+      </ul>
+    </div>
+    <div class="nsec need">
+      <div class="nsec-title">核心需求</div>
+      <ul>
+        <li>12 个月完成品牌 <em>0-1 起盘</em>,占"高端黄鱼第一"心智</li>
+        <li>把技术资产翻译成消费者愿听、愿转述的故事</li>
+        <li>双品牌矩阵覆盖送礼 + 家庭母婴两类客群</li>
+      </ul>
+    </div>
+    <div class="nsec sol">
+      <div class="nsec-title">锻造方案</div>
+      <ul>
+        <li><b>① 双品牌矩阵</b>　东海黄袍(送礼 488-688)+ 东海状元(母婴 288-488)</li>
+        <li><b>② 抖音策略</b>　对齐 2026 算法:收藏率×真实场景×情绪触发</li>
+        <li><b>③ 小红书策略</b>　搜索截流 + GEO + 关注转化</li>
+        <li><b>④ AI 内容线</b>　素材到发布智能流水线,创始人 IP</li>
+        <li><b>⑤ AI 驾驶舱</b>　三层分析 + 自动诊断 + 实时调优</li>
+        <li><b>三阶段</b>　起盘 → 指数增长(GMV 年增 200-400%)→ 估值</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="data-col">
+    <div class="price-card">
+      <div class="pl">FORGE PRICE · 12 个月操盘</div>
+      <div class="num">118<small>万</small></div>
+      <div class="tag">品牌策略 + AI 运营 + 双平台操盘</div>
+    </div>
+    <div class="result-title">预期结果</div>
+    <div class="metric-list"><div class="metric-card"><div class="metric-value">1 : 2</div><div class="metric-label">首年 ROI</div></div>
+    <div class="metric-card"><div class="metric-value">2-5 倍</div><div class="metric-label">品牌资产估值</div></div>
+    <div class="metric-card"><div class="metric-value">第一</div>    </div><div class="metric-label">高端黄鱼心智品牌</div></div>
+  </div>
+  <div class="pagefoot"><span>MONEYAI · FORGE DIVISION</span><span>08 / 09</span></div>
+</div>
+
+<!-- ═══════ 封底 ═══════ -->
+<div class="sheet back-cover">
+  <div class="back-eyebrow">CAPABILITY · 锻造能力总览</div>
+  <div class="back-title">交付的不是代码,<br>是会自运转的 AI 员工。</div>
+  <div class="back-line"></div>
+  <div class="back-lead">从设计、开发、部署到团队培训、知识共建,全程陪跑。无论您是 100 店头部企业、创业公司,还是想建立品牌资产的实体产业——我们都能锻造属于您的 AI 操作系统。</div>
+
+  <div class="promise">
+    <div><b>承诺一 · 按时上线</b><span>约定天数内 AI 员工进场干活,做不到全额退款。</span></div>
+    <div><b>承诺二 · 深度陪跑</b><span>30-90 天每周复盘,据真实数据持续调优达标。</span></div>
+    <div><b>承诺三 · 不满意退</b><span>不靠绑定客户赚钱,靠客户自愿续费。</span></div>
+  </div>
+
+  <div class="back-contact">
+    <div><strong>服务</strong>诊断 · 锻造 · 部署 · 陪跑 · 资产移交 · 持续进化</div>
+    <div><strong>赛道</strong>大健康 · 电商 · 调研 · 母婴 · 养殖 · 疗愈 · 品牌</div>
+    <div><strong>团队</strong>300+ 品牌服务经验　© 2026 MONEYAI · FORGE DIVISION</div>
+  </div>
+</div>
+
+</body>
+</html>

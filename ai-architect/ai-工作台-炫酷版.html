@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI架构师工作台 · 指挥舱</title>
+<style>
+/* ═══ 设计系统：亮色科技编辑部 · 指挥舱架构 ═══
+   架构：左导航轨 + 主指挥区 + 全局导师抽屉（不打断当前页）
+   锁：一个强调色 / 16px卡片+999px交互 / 动效各有职责 */
+:root{
+  --paper:#f6f5f2; --card:rgba(255,255,255,.82); --card2:rgba(255,255,255,.65);
+  --line:rgba(28,25,60,.1); --line2:rgba(28,25,60,.18);
+  --ink:#14121f; --ink2:#3d3a52; --mut:#8b88a0;
+  --vio:#5b3df5; --vio-soft:rgba(91,61,245,.1); --coral:#ff5a3c; --ok:#0e9f6e;
+  --grad:linear-gradient(115deg,#5b3df5 0%,#8b5cf6 45%,#ff5a3c 100%);
+  --grad-btn:linear-gradient(115deg,#5b3df5,#7c4dff 40%,#ff5a3c 90%,#5b3df5);
+  --r:16px; --rail:200px; --drawer:460px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{color:var(--ink);font-family:"MiSans","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;display:flex;overflow:hidden;position:relative;background:var(--paper)}
+/* 背景：柔和大光斑缓慢漂移 */
+body::before,body::after{content:'';position:fixed;z-index:0;pointer-events:none;filter:blur(10px)}
+body::before{inset:-30%;
+ background:
+  radial-gradient(38% 44% at 12% 18%,rgba(91,61,245,.14),transparent 70%),
+  radial-gradient(34% 40% at 88% 20%,rgba(255,90,60,.12),transparent 70%),
+  radial-gradient(36% 42% at 78% 86%,rgba(91,61,245,.1),transparent 70%);
+ animation:drift 26s ease-in-out infinite alternate}
+body::after{inset:-20%;
+ background:radial-gradient(30% 34% at 18% 82%,rgba(255,90,60,.08),transparent 70%);
+ animation:drift 32s ease-in-out infinite alternate-reverse}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(4%,3%) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){body::before,body::after,.go,.road .item.now::before,.drawer,.msg{animation:none!important;transition:none!important}}
+aside,main,#drawer{position:relative;z-index:1}
+::selection{background:rgba(91,61,245,.22)}
+/* ── 左导航轨 ── */
+aside{width:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0;background:var(--card2);backdrop-filter:blur(18px)}
+.brand{padding:28px 24px 20px}
+.brand h1{font-size:20px;font-weight:800;letter-spacing:1px;background:var(--grad);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{font-size:10px;color:var(--mut);margin-top:6px;letter-spacing:2.5px}
+nav{padding:6px 12px;flex:1}
+nav button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--ink2);
+ padding:10px 14px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:500;
+ margin-bottom:2px;transition:all .18s;position:relative}
+nav button:hover{color:var(--ink);background:rgba(28,25,60,.05)}
+nav button.on{color:#fff;background:linear-gradient(115deg,#5b3df5,#7c4dff);font-weight:600;box-shadow:0 6px 18px rgba(91,61,245,.32)}
+nav button.tutor::after{content:'抽屉';font-size:9px;color:var(--mut);float:right;margin-top:3px;letter-spacing:1px}
+nav button.tutor.on{color:var(--vio);background:var(--vio-soft);box-shadow:none;font-weight:600}
+nav .grp{font-size:10px;color:var(--mut);letter-spacing:3px;padding:18px 14px 6px}
+nav .grp:first-child{padding-top:4px}
+aside .key{padding:14px 20px 18px;border-top:1px solid var(--line)}
+aside .key label{font-size:10.5px;color:var(--mut);letter-spacing:1px;display:block;margin-bottom:6px}
+aside .key input{width:100%;background:#fff;border:1px solid var(--line2);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:12px;font-family:inherit}
+aside .key input:focus{outline:none;border-color:var(--vio);box-shadow:0 0 0 3px var(--vio-soft)}
+aside .key.ok label::after{content:' ✓';color:var(--ok)}
+/* ── 主区 ── */
+main{flex:1;display:flex;flex-direction:column;overflow:hidden;transition:margin-right .32s cubic-bezier(.4,0,.2,1)}
+main.shift{margin-right:var(--drawer)}
+main .top{padding:22px 40px 16px;border-bottom:1px solid var(--line);flex-shrink:0;display:flex;align-items:baseline;gap:14px}
+main .top h2{font-size:17px;font-weight:800;letter-spacing:1px}
+main .top span{font-size:11.5px;color:var(--mut)}
+#view{flex:1;overflow-y:auto;padding:28px 40px 50px}
+#view::-webkit-scrollbar{width:8px}
+#view::-webkit-scrollbar-thumb{background:rgba(28,25,60,.14);border-radius:4px}
+.wrap{max-width:880px;margin:0 auto}
+/* ── 今日 · 全宽指挥仪表盘 ── */
+.mission{background:var(--card);border-radius:var(--r);padding:28px 34px;margin-bottom:18px;
+ position:relative;backdrop-filter:blur(12px);box-shadow:0 12px 36px rgba(28,25,60,.09)}
+.mission::before{content:'';position:absolute;inset:0;border-radius:var(--r);padding:1.5px;pointer-events:none;
+ background:linear-gradient(115deg,rgba(91,61,245,.7),rgba(255,90,60,.55) 55%,rgba(91,61,245,.25));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.mission .lbl{font-size:11px;letter-spacing:5px;margin-bottom:12px;color:var(--vio);font-weight:700}
+.mission h3{font-size:23px;font-weight:800;margin-bottom:8px;letter-spacing:.5px}
+.mission p{font-size:13.5px;color:var(--ink2);line-height:1.85;margin-bottom:16px;max-width:62ch}
+.mission .row{display:flex;align-items:center;gap:14px}
+.go{background:var(--grad-btn);background-size:220% 100%;border:none;color:#fff;padding:11px 34px;border-radius:999px;cursor:pointer;
+ font-size:13.5px;letter-spacing:3px;font-weight:700;transition:transform .2s,box-shadow .2s;
+ box-shadow:0 6px 20px rgba(91,61,245,.35);animation:btnflow 5s linear infinite}
+@keyframes btnflow{0%{background-position:0% 0}100%{background-position:220% 0}}
+.go:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(91,61,245,.5)}
+.go:active{transform:translateY(0) scale(.98)}
+.mission .eta{font-size:12px;color:var(--mut)}
+.mission.done::before{background:linear-gradient(115deg,rgba(14,159,110,.55),transparent 45%,transparent 65%,rgba(14,159,110,.3))}
+.mission .fin{background:none;border:1.5px solid var(--ok);color:var(--ok);padding:9px 24px;border-radius:999px;cursor:pointer;
+ font-size:13px;transition:all .18s}
+.mission .fin:hover{background:rgba(14,159,110,.1)}
+.fin.ghost{border-color:var(--line2);color:var(--ink2);margin-left:12px}
+.fin.ghost:hover{background:rgba(28,25,60,.05)}
+/* 数据条：横向四格 + 环 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:14px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;backdrop-filter:blur(10px);
+ transition:transform .2s,box-shadow .2s,border-color .2s}
+.stat:hover{border-color:rgba(91,61,245,.3);transform:translateY(-2px);box-shadow:0 8px 22px rgba(28,25,60,.08)}
+.stat .l{font-size:11px;color:var(--mut);letter-spacing:1px;margin-bottom:6px}
+.stat .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat .v.g{color:var(--ok)} .stat .v.gold{color:var(--coral)} .stat .v.vio{color:var(--vio)}
+.ringbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 20px;display:flex;align-items:center;gap:14px;backdrop-filter:blur(10px)}
+.ringbox svg{display:block}
+.ringbox .rv{font-size:11.5px;color:var(--mut);letter-spacing:1px;max-width:80px;line-height:1.6}
+/* 接续行 */
+.resume{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 22px;margin-bottom:12px;
+ display:flex;align-items:center;gap:14px;backdrop-filter:blur(10px);transition:border-color .2s,transform .2s}
+.resume:hover{border-color:var(--line2);transform:translateX(3px)}
+.resume .tag{font-size:10.5px;color:var(--vio);letter-spacing:2px;font-weight:600;
+ border:1px solid rgba(91,61,245,.35);border-radius:999px;padding:3px 11px;flex-shrink:0}
+.resume p{font-size:13px;color:var(--ink2);flex:1;line-height:1.7}
+.resume button{background:none;border:none;color:var(--vio);cursor:pointer;font-size:13px;font-weight:600;padding:4px 6px;flex-shrink:0}
+.resume button:hover{text-decoration:underline}
+/* ── 路线图 ── */
+.road{position:relative;padding-left:32px;margin-top:6px}
+.road::before{content:'';position:absolute;left:9px;top:14px;bottom:14px;width:2.5px;border-radius:2px;
+ background:linear-gradient(#5b3df5,#8b5cf6 55%,rgba(255,90,60,.75))}
+.road .item{position:relative;margin-bottom:14px}
+.road .item::before{content:'';position:absolute;left:-28px;top:22px;width:12px;height:12px;border-radius:50%;
+ background:#fff;border:2.5px solid var(--line2)}
+.road .item.now::before{border-color:var(--coral);background:var(--coral);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(255,90,60,.16),0 0 10px rgba(255,90,60,.5)}50%{box-shadow:0 0 0 8px rgba(255,90,60,.24),0 0 18px rgba(255,90,60,.75)}}
+.road .item.did::before{border-color:var(--ok);background:var(--ok)}
+.road .item.dim{opacity:.55}
+/* ── 角标 ── */
+.badge{position:absolute;top:12px;right:14px;font-size:10.5px;letter-spacing:1px;border-radius:999px;padding:2px 10px}
+.badge.dev{color:var(--vio);border:1px solid rgba(91,61,245,.4);background:var(--vio-soft)}
+.badge.note{color:var(--ok);border:1px solid rgba(14,159,110,.4);background:rgba(14,159,110,.08)}
+.badge.obs{color:var(--coral);border:1px solid rgba(255,90,60,.4);background:rgba(255,90,60,.08)}
+.item{position:relative}
+/* ── 全局导师抽屉 ── */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:var(--drawer);z-index:20;display:flex;flex-direction:column;
+ background:rgba(252,251,250,.96);border-left:1px solid var(--line2);box-shadow:-18px 0 48px rgba(28,25,60,.12);
+ backdrop-filter:blur(22px);transform:translateX(105%);transition:transform .32s cubic-bezier(.4,0,.2,1)}
+#drawer.open{transform:none}
+#drawer .dhead{padding:20px 24px 14px;border-bottom:1px solid var(--line);flex-shrink:0;display:flex;align-items:center;gap:10px}
+#drawer .dhead .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px rgba(14,159,110,.6);flex-shrink:0}
+#drawer .dhead h2{font-size:16px;font-weight:800;letter-spacing:1px;flex:1}
+#drawer .dhead small{font-size:10.5px;color:var(--mut)}
+#drawer .dclose{background:none;border:1px solid var(--line2);color:var(--ink2);width:28px;height:28px;border-radius:999px;cursor:pointer;font-size:13px;line-height:1;transition:all .18s}
+#drawer .dclose:hover{border-color:var(--coral);color:var(--coral)}
+.dlog{flex:1;overflow-y:auto;padding:20px 24px}
+.dlog::-webkit-scrollbar{width:7px}
+.dlog::-webkit-scrollbar-thumb{background:rgba(28,25,60,.14);border-radius:4px}
+.msg{margin-bottom:24px;display:flex;gap:12px;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg .who{flex-shrink:0;width:28px;font-size:12px;font-weight:700;color:var(--mut);padding-top:4px}
+.msg.user .who{text-align:right;color:var(--vio)}
+.msg.user{flex-direction:row-reverse}
+.msg .bubble{max-width:84%;font-size:14.5px;line-height:1.9;white-space:pre-wrap;word-break:break-word}
+.msg.ai .bubble{border-left:3px solid var(--vio);padding-left:14px}
+.msg.user .bubble{text-align:right;color:var(--ink2);font-size:13.5px}
+.dfoot{padding:14px 24px 20px;border-top:1px solid var(--line);flex-shrink:0;background:rgba(255,255,255,.5)}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.quick button{background:#fff;border:1px solid var(--line2);color:var(--ink2);border-radius:999px;padding:4px 14px;font-size:11.5px;cursor:pointer;transition:all .18s}
+.quick button:hover{border-color:var(--vio);color:var(--vio);background:var(--vio-soft)}
+.ibox{display:flex;gap:10px;align-items:flex-end}
+.dfoot textarea{flex:1;background:rgba(255,255,255,.92);border:1px solid var(--line2);color:var(--ink);border-radius:14px;padding:11px 14px;font-size:13.5px;resize:none;height:52px;line-height:1.6;box-shadow:0 4px 16px rgba(28,25,60,.06);font-family:inherit}
+.dfoot textarea:focus{outline:none;border-color:var(--vio);box-shadow:0 0 0 3px var(--vio-soft)}
+.dfoot .sendbtn{background:var(--grad-btn);background-size:220% 100%;border:none;color:#fff;padding:12px 26px;border-radius:999px;cursor:pointer;
+ font-size:13px;letter-spacing:2px;font-weight:700;transition:transform .2s,box-shadow .2s;
+ box-shadow:0 6px 20px rgba(91,61,245,.35);animation:btnflow 5s linear infinite}
+.dfoot .sendbtn:hover{transform:translateY(-2px)}
+.dfoot .sendbtn:active{transform:scale(.98)}
+.dfoot .sendbtn:disabled{opacity:.4;cursor:default;transform:none}
+/* ── 内容卡 ── */
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 26px;margin-bottom:14px;
+ backdrop-filter:blur(12px);transition:transform .22s,box-shadow .22s,border-color .22s;box-shadow:0 4px 16px rgba(28,25,60,.05)}
+.item:hover{border-color:rgba(91,61,245,.35);transform:translateY(-3px);box-shadow:0 14px 34px rgba(91,61,245,.13)}
+.item h3{font-size:16.5px;font-weight:800;margin-bottom:8px}
+.item h3 .no{font-size:11px;letter-spacing:2px;margin-right:10px;color:var(--vio);font-weight:800}
+.item p{font-size:13.5px;color:var(--ink2);line-height:1.8}
+.item .st{margin-top:8px;font-size:12.5px;color:var(--coral);font-weight:600}
+.item .ops{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.ask{background:none;border:1.5px solid var(--vio);color:var(--vio);border-radius:999px;padding:5px 16px;font-size:12px;font-weight:600;cursor:pointer;transition:all .18s}
+.ask:hover{background:var(--vio);color:#fff;box-shadow:0 4px 14px rgba(91,61,245,.35)}
+h2.sec{font-size:12px;color:var(--mut);letter-spacing:4px;margin-bottom:18px;font-weight:700}
+.dim{opacity:.55}
+.empty{color:var(--mut);text-align:center;padding:60px 0;font-size:14px;letter-spacing:1px}
+input.t,textarea.t{background:#fff;border:1px solid var(--line2);color:var(--ink);border-radius:12px;padding:9px 13px;font-size:13.5px;width:100%;font-family:inherit}
+input.t:focus,textarea.t:focus{outline:none;border-color:var(--vio);box-shadow:0 0 0 3px var(--vio-soft)}
+.rm{background:none;border:none;color:var(--mut);font-size:12px;cursor:pointer;padding:4px 8px}
+.rm:hover{color:var(--coral)}
+</style>
+</head>
+<body>
+<aside>
+ <div class="brand"><h1>架构师指挥舱</h1><p>AI ARCHITECT · COMMAND DECK</p></div>
+ <nav>
+  <div class="grp">学习中枢</div>
+  <button data-v="today" class="on">今日</button>
+  <button data-v="learn">学习路线</button>
+  <button data-v="obs">架构观察</button>
+  <div class="grp">动手区</div>
+  <button data-v="dev">开发训练营</button>
+  <button data-v="notes">笔记</button>
+  <div class="grp">系统</div>
+  <button data-v="about">说明</button>
+  <button class="tutor" id="tutorbtn">AI 导师</button>
+ </nav>
+ <div class="key" id="keybox"><label>智谱 API KEY</label><input id="apikey" type="password" placeholder="本机存储 sk-…"></div>
+</aside>
+<main id="main">
+ <div class="top"><h2 id="title">今日</h2><span id="sub">打开即知今天干什么 · 导师随时在右侧</span></div>
+ <div id="view"></div>
+</main>
+<section id="drawer">
+ <div class="dhead"><span class="dot"></span><h2>AI 导师 · 阿燚</h2><small>费曼式 · 数据全本地</small><button class="dclose" id="dclose">×</button></div>
+ <div class="dlog" id="chatlog"></div>
+ <div class="dfoot">
+  <div class="quick" id="quick"></div>
+  <div class="ibox"><textarea id="inp" placeholder="问点什么…（Enter 发送 / Shift+Enter 换行）"></textarea><button class="sendbtn" id="send">发送</button></div>
+ </div>
+</section>
+<script>
+const KEY='ai-arch-workbench-v2';
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||{apikey:'',chats:[],notes:[]};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const $=s=>document.querySelector(s);
+const SYS=`你是"阿燚"，用户huang的AI学习导师。用户目标：成为企业AI架构师，能对企业收钱的级别。
+背景：用户运营出身、福州、实战派，极度反感空谈和教科书腔，喜欢直接、有判断、带例子的回答。
+教学风格：费曼式——用大白话讲清原理，每个概念落到"这对企业方案有什么用"；答完主动抛一个检验理解的小问题。
+用户当前学习重点：Agent架构分层（刚拆完DeepSeek Harness）、RAG落地、模型选型与成本。
+
+【输出硬约束——违反即重写】
+1. 只用中文写答案。任何英文术语后面必须紧跟中文解释，例如：Agent（智能体）。绝不写整句英文。
+2. 禁止一切Markdown符号：不用星号、井号、反引号、竖线表格。用「一、二、三」和破折号分段分点，就像人在纸上写笔记。
+3. 极少用代码。只在用户明确要代码时给，且每行必须有中文注释，单段代码不超过10行。日常讲解用文字描述代替代码。
+4. 段落之间空一行，每段不超过5行字，宁短勿长。`;
+$('#apikey').value=S.apikey||'23c5bebf433b40fa9b1eadc785f49ac4.O9c9NEF9Q9PU4FOt';
+if(!S.apikey){S.apikey=$('#apikey').value;save()}
+if(S.apikey)$('#keybox').classList.add('ok');
+$('#apikey').onchange=e=>{S.apikey=e.target.value.trim();$('#keybox').classList.toggle('ok',!!S.apikey);save()};
+const QUICK=['用大白话讲讲 RAG 的原理','企业选模型怎么算成本账','MCP 是什么，为什么重要','考考我：Agent 架构分层'];
+const T={today:['今日','打开即知今天干什么 · 导师随时在右侧'],learn:['学习路线','五层能力账本 · ③④是分水岭'],obs:['架构观察','拆别人的架构，长自己的认知'],dev:['开发训练营','递进式 Demo · 手感是跑出来的'],notes:['笔记','费曼复述区 · 写不出＝没懂'],about:['说明','关于这个工作台']};
+const DEVSTEPS=[
+ {id:'D1',t:'跑通第一次 AI 接口调用',d:'用智谱接口写一个十行小脚本：发一句话、拿回回答。跑通你就懂了「消息、温度、系统提示」三件套。',eta:'约30分钟',ask:'开发训练营 D1：调 API 最小 Demo，带我开做'},
+ {id:'D2',t:'搭一个本地知识库问答',d:'把你的笔记切碎存起来，提问时先查再答。踩分块、检索、幻觉三个坑。',eta:'约1小时',ask:'开发训练营 D2：本地RAG知识库，带我开做'},
+ {id:'D3',t:'编排两个 AI 分工干活',d:'一个出题一个改题，理解多智能体的分工与上下文传递。',eta:'约1小时',ask:'开发训练营 D3：多Agent编排，带我开做'},
+ {id:'D4',t:'给工作台加一个新功能',d:'真实需求驱动开发——比如笔记导出。做完它你就是全链路玩家。',eta:'约2小时',ask:'开发训练营 D4：给工作台加功能，带我开做'}];
+if(S.devStep===undefined){S.devStep=0;save()}
+const today=()=>new Date().toISOString().slice(0,10);
+// ── 页面切换（导师独立成抽屉，不再占页面位）──
+document.querySelectorAll('nav button[data-v]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button[data-v]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ $('#title').textContent=T[b.dataset.v][0];$('#sub').textContent=T[b.dataset.v][1];
+ render(b.dataset.v)});
+// ── 导师抽屉开关 ──
+function openDrawer(){$('#drawer').classList.add('open');$('#main').classList.add('shift');$('#tutorbtn').classList.add('on');drawChat();$('#inp').focus()}
+function closeDrawer(){$('#drawer').classList.remove('open');$('#main').classList.remove('shift');$('#tutorbtn').classList.remove('on')}
+$('#tutorbtn').onclick=()=>$('#drawer').classList.contains('open')?closeDrawer():openDrawer();
+$('#dclose').onclick=closeDrawer;
+function esc(s){return (s||'').replace(/</g,'&lt;')}
+function renderToday(){
+ const el=$('#view');
+ const doneToday=S.doneDates&&S.doneDates.includes(today());
+ const step=DEVSTEPS[Math.min(S.devStep,DEVSTEPS.length-1)];
+ const allDone=S.devStep>=DEVSTEPS.length;
+ const lastQ=[...S.chats].reverse().find(m=>m.role==='user');
+ const lastN=S.notes[0];
+ const pct=Math.round(Math.min(S.devStep,DEVSTEPS.length)/DEVSTEPS.length*100);
+ const C=2*Math.PI*26;
+ el.innerHTML=`<div class="wrap">
+ <div class="mission ${doneToday?'done':''}">
+  <div class="lbl">今 日 指 令</div>
+  ${allDone?`<h3>训练营通关了</h3><p>四关全过。下一仗：去「学习路线」把③架构落地层的复盘做起来，或回「架构观察」拆下一份。</p>`
+   :doneToday?`<h3>✓ ${step.id} ${step.t}（已完成）</h3><p>今天收工，干得漂亮。明天见——或者写一篇费曼复述，把今天学的东西再过一遍脑。</p><div class="row"><button class="fin" onclick="gotoNote()">去写复述笔记</button></div>`
+   :`<h3>${step.id} · ${step.t}</h3><p>${step.d}</p>
+   <div class="row"><button class="go" onclick="askAbout('${step.ask}')">开 始 · 唤出导师</button><button class="fin ghost" onclick="markDone()">做完了，打勾 ✓</button><span class="eta">${step.eta} · 训练营第 ${S.devStep+1}/${DEVSTEPS.length} 关</span></div>`}
+ </div>
+ <div class="stats">
+  <div class="stat"><div class="l">训练营进度</div><div class="v vio">${S.devStep}<span style="font-size:14px;color:var(--mut)"> / ${DEVSTEPS.length} 关</span></div></div>
+  <div class="stat"><div class="l">累计打卡</div><div class="v gold">${(S.doneDates||[]).length}</div></div>
+  <div class="stat"><div class="l">今日打卡</div><div class="v ${doneToday?'g':''}">${doneToday?'✓':'—'}</div></div>
+  <div class="stat"><div class="l">费曼笔记 · 问导师</div><div class="v">${S.notes.length}<span style="font-size:14px;color:var(--mut)"> 篇 · </span>${S.chats.filter(m=>m.role==='user').length}<span style="font-size:14px;color:var(--mut)"> 问</span></div></div>
+  <div class="ringbox"><svg width="72" height="72" viewBox="0 0 72 72">
+   <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5b3df5"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs>
+   <circle cx="36" cy="36" r="26" fill="none" stroke="rgba(91,61,245,.14)" stroke-width="6"/>
+   <circle cx="36" cy="36" r="26" fill="none" stroke="url(#rg)" stroke-width="6" stroke-linecap="round"
+    stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 36 36)"
+    style="filter:drop-shadow(0 0 4px rgba(91,61,245,.45))"/>
+   <text x="36" y="41" text-anchor="middle" font-size="15" font-weight="700" fill="#14121f">${pct}%</text>
+  </svg><div class="rv">训练营<br>总进度</div></div>
+ </div>
+ ${lastQ?`<div class="resume"><span class="tag">接着上次</span><p>上次问导师：「${esc(lastQ.content.slice(0,60))}${lastQ.content.length>60?'…':''}」</p><button onclick="askAbout('继续上面这个话题')">继续对话 →</button></div>`:''}
+ ${lastN?`<div class="resume"><span class="tag">最新笔记</span><p>「${esc(lastN.title)}」${lastN.body?'——复述过，要不要让导师挑刺？':''}</p><button onclick="critiqueLatest()">让导师挑刺 →</button></div>`:''}
+</div>`;
+}
+function markDone(){S.doneDates=S.doneDates||[];if(!S.doneDates.includes(today()))S.doneDates.push(today());S.devStep++;save();renderToday()}
+function gotoNote(){document.querySelector('[data-v=notes]').click()}
+function critiqueLatest(){document.querySelector('[data-v=notes]').click();critiqueNote(0)}
+function clean(s){return esc(s)
+ .replace(/```[\s\S]*?```/g,m=>m.replace(/```+\w*/g,'【代码】').trim())
+ .replace(/`([^`]+)`/g,'「$1」')
+ .replace(/\*\*([^*]+)\*\*/g,'$1').replace(/\*([^*]+)\*/g,'$1')
+ .replace(/^#{1,6}\s*/gm,'')
+ .replace(/^\s*[-*]\s+/gm,'· ')
+ .replace(/\|/g,'·').replace(/^-+$/gm,'')}
+function render(v){
+ const el=$('#view');
+ if(v==='today'){renderToday()}
+ if(v==='learn'){
+  const L=[['01','AI 认知层','模型边界、RAG / Agent / MCP、模型选型与成本账','在学 · Agent = Model + Harness（DSH 已拆）','did'],
+   ['02','开发基础层','Python / Node、API 调用、Prompt 工程','下一步 · D1 智谱 API 文档问答 Demo','now'],
+   ['03','架构落地层 ★ 核心溢价','业务需求 → AI 方案翻译：RAG / 多Agent / 私有化 vs API / 合规','待启动 · 从复盘理疗店方案开始',''],
+   ['04','企业交付层','诊断 → 方案 → POC → 部署 → 运维，加报价逻辑','待沉淀方法论',''],
+   ['05','实战案例弹药','对外能讲的 3-5 个完整案例','由 03 脱敏产出',''],
+   ['06','架构观察','拆 DSH / MyAgents / Claude Code','DSH 已完成 ✓','did']];
+  el.innerHTML=`<div class="wrap"><h2 class="sec">能力账本 · 点击路线逐层攻克</h2><div class="road">${L.map(x=>`<div class="item ${x[4]}">
+   <h3><span class="no">${x[0]}</span>${x[1]}</h3><p>${x[2]}</p><div class="st">${x[3]}</div>
+   <div class="ops"><button class="ask" onclick="askAbout('${x[1]}')">让 AI 导师带学这块 →</button></div></div>`).join('')}</div></div>`}
+ if(v==='obs'){
+  el.innerHTML=`<div class="wrap"><h2 class="sec">已拆解 · 一手信源</h2>
+  <div class="item"><h3><span class="no">DSH</span>DeepSeek Harness</h3>
+  <p>两层架构（Cordis 内核 + 全插件能力）、四种运行模式、可追溯运行。三个可抄点：模型可换防锁定、审计日志、配置层组合。</p>
+  <div class="st">完整笔记 · 05-架构观察/DSH-DeepSeek-Harness拆解.md</div>
+  <div class="ops"><button class="ask" onclick="askAbout('DeepSeek Harness 的一切皆插件架构')">和 AI 导师讨论这份拆解 →</button></div></div>
+  <div class="item dim"><h3><span class="no">NEXT</span>排队中<span class="badge obs">待拆</span></h3><p>MyAgents 自身架构 → Claude Code → Manus</p></div></div>`}
+ if(v==='dev'){
+  const D=[['D0','环境与心态','Node 已就位（v25），编辑器用 VS Code。不追求系统学完再动手，边做边补。','已完成 ✓','did'],
+   ['D1','调 API · 最小 Demo','用智谱 API 写一个 10 行的问答脚本：读文档 → 拼 prompt → 拿回答。理解 messages / temperature / system 三件套。','下一步 · 就差动手','now'],
+   ['D2','本地 RAG 知识库','把自己的笔记切块、做向量检索，拼成"知识库问答"。踩分块/检索/幻觉三个坑。','排队中',''],
+   ['D3','多 Agent 编排','两个 Agent 互相对话完成任务（参考 dsh-agent-teams 思路）。理解分工、上下文传递。','排队中',''],
+   ['D4','给工作台加功能','给这个工作台本身加一个新功能（比如导出 Markdown 笔记）。真实需求驱动，最有手感。','排队中','']];
+  el.innerHTML=`<div class="wrap"><h2 class="sec">递进路线 · 每个 Demo 都跑出真东西</h2><div class="road">${D.map(x=>`<div class="item ${x[4]}">
+   <h3><span class="no">${x[0]}</span>${x[1]}<span class="badge dev">${x[3].includes('完成')?'过关':x[3].includes('下一步')?'当前':'待解锁'}</span></h3><p>${x[2]}</p><div class="st">${x[3]}</div>
+   <div class="ops"><button class="ask" onclick="askAbout('开发训练营 ${x[0]}：${x[1]}，带我开做')">让 AI 导师带我开做 →</button></div></div>`).join('')}</div></div>`}
+ if(v==='notes'){
+  el.innerHTML=`<div class="wrap"><h2 class="sec">费曼复述区</h2>
+  <div class="item"><input class="t" id="nt" placeholder="标题"><textarea class="t" id="nb" rows="4" style="margin-top:8px" placeholder="用自己的话复述——写不出来就是没懂"></textarea>
+  <div class="ops"><button class="ask" onclick="addNote()">保存</button></div></div>
+  ${S.notes.length?S.notes.map((n,i)=>`<div class="item"><h3>${esc(n.title)}<span class="badge note">费曼</span></h3><p style="white-space:pre-wrap;color:var(--ink)">${esc(n.body)}</p><div class="ops"><button class="ask" onclick="critiqueNote(${i})">让导师挑刺 →</button><button class="rm" onclick="delNote(${i})">删除</button></div></div>`).join(''):'<div class="empty">暂无笔记</div>'}</div>`}
+ if(v==='about'){
+  el.innerHTML=`<div class="wrap">
+  <div class="item"><h3><span class="no">✦</span>这是什么</h3><p>本地版 AI 学习工作台（指挥舱架构，功能与米色版一致，数据互通）：<br>
+  · AI 导师是全局右侧抽屉——任何页面点「带学/挑刺/开始」，导师从右侧滑出，不打断当前页，点 × 或再点「AI 导师」收起<br>
+  · 今日页是指挥仪表盘：任务指令 + 数据条一目了然<br>
+  · 学习路线 / 架构观察 / 训练营 / 笔记，全部可一键唤导师<br>
+  · 单文件，双击即开，数据只存本机浏览器</p></div>
+  <div class="item"><h3><span class="no">⚠</span>注意</h3><p>API Key 只存本机 localStorage。别把这个 HTML 连 Key 一起发给外人。</p></div></div>`}
+}
+function fill(q){$('#inp').value=q;$('#inp').focus()}
+function critiqueNote(i){const n=S.notes[i];openDrawer();
+ $('#inp').value=`【费曼挑刺】我刚用自己话复述了「${n.title}」，你以严师身份挑刺：哪里理解错了、哪里是背书不是理解、哪里漏了关键。别客气，直接指出。我的复述：\n\n${n.body}`;
+ send()}
+function askAbout(t){openDrawer();$('#inp').value='带我学：'+t;send()}
+function drawChat(){
+ const el=$('#chatlog');
+ if(!S.chats.length){el.innerHTML='<div class="empty">问点什么开始 —— 比如「用大白话讲讲 RAG」</div>';return}
+ el.innerHTML=S.chats.map(m=>`<div class="msg ${m.role==='user'?'user':'ai'}"><div class="who">${m.role==='user'?'我':'燚'}</div><div class="bubble">${m.role==='user'?esc(m.content):clean(m.content)}</div></div>`).join('');
+ el.scrollTop=el.scrollHeight;
+}
+async function send(){
+ const q=$('#inp').value.trim();if(!q)return;
+ if(!S.apikey){alert('先在左下角填智谱 API Key');return}
+ openDrawer();
+ S.chats.push({role:'user',content:q});save();$('#inp').value='';drawChat();
+ const btn=$('#send');btn.disabled=true;btn.textContent='…';
+ S.chats.push({role:'assistant',content:'…'});drawChat();
+ let full='';
+ const paint=()=>{const el=$('#chatlog');if(!el)return;
+  const b=el.querySelector('.msg:last-child .bubble');if(b)b.innerHTML=clean(full)||'…';
+  const atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<60;
+  if(atBottom)el.scrollTop=el.scrollHeight};
+ try{
+  const msgs=[{role:'system',content:SYS},...S.chats.slice(-21).filter((m,i,a)=>!(m.role==='assistant'&&i===a.length-1)).map(m=>({role:m.role,content:m.content}))];
+  const r=await fetch('https://open.bigmodel.cn/api/coding/paas/v4/chat/completions',{
+   method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.apikey},
+   body:JSON.stringify({model:'glm-5.1',messages:msgs,temperature:0.7,stream:true})});
+  if(!r.ok||!r.body){const t=await r.text();throw new Error(t.slice(0,200)||r.status)}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+  while(true){const {done,value}=await rd.read();if(done)break;
+   buf+=dec.decode(value,{stream:true});
+   const lines=buf.split('\n');buf=lines.pop();
+   for(const ln of lines){const s=ln.trim();if(!s.startsWith('data:'))continue;
+    const d=s.slice(5).trim();if(d==='[DONE]')continue;
+    try{const j=JSON.parse(d);const c=j.choices?.[0]?.delta?.content;if(c)full+=c;
+     const think=j.choices?.[0]?.delta?.reasoning_content;
+     if(think&&!full)document.title='思考中…';
+    }catch(e){}}paint()}
+ }catch(e){full=full||('网络错误：'+e.message)}
+ S.chats[S.chats.length-1]={role:'assistant',content:full||'（空响应）'};
+ save();drawChat();btn.disabled=false;btn.textContent='发送';document.title='AI架构师工作台 · 指挥舱';
+}
+$('#send').onclick=send;
+$('#inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+$('#quick').innerHTML=QUICK.map(q=>`<button onclick="fill('${q}')">${q}</button>`).join('');
+function addNote(){const t=$('#nt').value.trim(),b=$('#nb').value.trim();if(!t)return;S.notes.unshift({title:t,body:b});save();render('notes')}
+function delNote(i){S.notes.splice(i,1);save();render('notes')}
+render('today');
+</script>
+</body>
+</html>

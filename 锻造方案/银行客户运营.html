@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>银行管库客户开发助手</title>
+<style>
+  :root {
+    --primary: #1a5632;
+    --primary-light: #2d7a4a;
+    --primary-dark: #0f3a20;
+    --accent: #c8a951;
+    --accent-light: #e0c96e;
+    --bg: #f7f6f3;
+    --card: #ffffff;
+    --text: #2c2c2c;
+    --text-muted: #6b7280;
+    --border: #e5e2db;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --info: #2563eb;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+    color: white;
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  .header h1 { font-size: 22px; font-weight: 700; letter-spacing: 1px; }
+  .header .subtitle { font-size: 13px; opacity: .8; margin-top: 4px; }
+  .header .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900; color: var(--primary-dark);
+    margin-right: 16px;
+  }
+  .header-left { display: flex; align-items: center; }
+
+  /* Layout */
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 900px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-header .icon { font-size: 18px; }
+  .card-body { padding: 20px; }
+
+  /* Form */
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .form-group label .required { color: var(--danger); }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color .2s;
+    background: white;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(26,86,50,.1);
+  }
+  .form-textarea { resize: vertical; min-height: 60px; }
+
+  /* Checkbox group */
+  .checkbox-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .2s;
+    font-size: 13px;
+  }
+  .checkbox-item:hover { border-color: var(--primary); background: rgba(26,86,50,.03); }
+  .checkbox-item.checked {
+    border-color: var(--primary);
+    background: rgba(26,86,50,.06);
+  }
+  .checkbox-item input { display: none; }
+  .check-box {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+    flex-shrink: 0;
+  }
+  .checkbox-item.checked .check-box {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .check-box::after {
+    content: "✓";
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .checkbox-item.checked .check-box::after { opacity: 1; }
+
+  /* Button */
+  .btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    width: 100%;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,86,50,.3); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* Results */
+  .results-area { display: flex; flex-direction: column; gap: 20px; }
+
+  /* Profile card */
+  .profile-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .profile-tag {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .tag-green { background: rgba(22,163,74,.1); color: #16a34a; }
+  .tag-blue { background: rgba(37,99,235,.1); color: #2563eb; }
+  .tag-amber { background: rgba(217,119,6,.1); color: #d97706; }
+  .tag-red { background: rgba(220,38,38,.1); color: #dc2626; }
+  .tag-purple { background: rgba(147,51,234,.1); color: #9333ea; }
+
+  /* Output blocks */
+  .output-block {
+    border-left: 3px solid var(--primary);
+    padding-left: 16px;
+    margin-bottom: 20px;
+  }
+  .output-block.invite { border-color: var(--info); }
+  .output-block.strategy { border-color: var(--success); }
+  .output-block.sales { border-color: var(--accent); }
+  .output-block.referral { border-color: var(--danger); }
+  .output-block.product { border-color: var(--primary); }
+
+  .output-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .output-content {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #374151;
+    white-space: pre-wrap;
+  }
+  .output-content .highlight {
+    background: rgba(200,169,81,.15);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  /* Product recommendation cards */
+  .product-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .product-card {
+    padding: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: white;
+  }
+  .product-card .pname {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 4px;
+    color: var(--primary);
+  }
+  .product-card .preason {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .product-card .match-score {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .score-high { background: rgba(22,163,74,.1); color: #16a34a; }
+  .score-mid { background: rgba(217,119,6,.1); color: #d97706; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: .4; }
+  .empty-state h3 { font-size: 16px; margin-bottom: 8px; color: var(--text); }
+  .empty-state p { font-size: 13px; }
+
+  /* Loading */
+  .loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    gap: 12px;
+  }
+  .loading .spinner {
+    width: 24px; height: 24px;
+    border: 3px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Tab for batch mode */
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    padding: 10px 20px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    font-family: inherit;
+    color: var(--text-muted);
+  }
+  .tab-btn:first-child { border-radius: 8px 0 0 8px; }
+  .tab-btn:last-child { border-radius: 0 8px 8px 0; }
+  .tab-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  /* Batch table */
+  .batch-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .batch-table th {
+    padding: 10px 12px;
+    text-align: left;
+    background: #f9f8f5;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 2px solid var(--border);
+    font-size: 12px;
+  }
+  .batch-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .batch-table tr:hover td { background: rgba(26,86,50,.02); }
+
+  .copy-btn {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .2s;
+  }
+  .copy-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* Batch textarea */
+  .batch-input {
+    width: 100%;
+    min-height: 120px;
+    padding: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: "Consolas", "Courier New", monospace;
+    line-height: 1.6;
+    resize: vertical;
+  }
+  .batch-input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .batch-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* Section divider in results */
+  .result-section-title {
+    font-size: 16px;
+    font-weight: 700;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, rgba(26,86,50,.04) 0%, rgba(200,169,81,.04) 100%);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center">
+    <div class="logo-icon">客</div>
+    <div>
+      <h1>管库客户开发助手</h1>
+      <div class="subtitle">AI 驱动 · 输入客户信息，输出话术+产品匹配+经营策略</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Left: Input -->
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">📋</span> 客户信息录入
+      </div>
+      <div class="card-body">
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('single')">单个客户</button>
+          <button class="tab-btn" onclick="switchTab('batch')">批量导入</button>
+        </div>
+
+        <!-- Single mode -->
+        <div id="single-mode">
+          <div class="form-group">
+            <label>本行资金（AUM）<span class="required">*</span></label>
+            <select class="form-select" id="aum">
+              <option value="">请选择</option>
+              <option value="lt10">10万以下</option>
+              <option value="10-50">10-50万</option>
+              <option value="50-100">50-100万</option>
+              <option value="100-300">100-300万</option>
+              <option value="300-600">300-600万</option>
+              <option value="gt600">600万以上</option>
+            </select>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group">
+              <label>年龄 <span class="required">*</span></label>
+              <select class="form-select" id="age">
+                <option value="">请选择</option>
+                <option value="lt25">25岁以下</option>
+                <option value="25-35">25-35岁</option>
+                <option value="35-45">35-45岁</option>
+                <option value="45-55">45-55岁</option>
+                <option value="55-65">55-65岁</option>
+                <option value="gt65">65岁以上</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>性别</label>
+              <select class="form-select" id="gender">
+                <option value="unknown">未知</option>
+                <option value="male">男</option>
+                <option value="female">女</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>已做产品 <span class="required">*</span>（可多选）</label>
+            <div class="checkbox-group" id="products-group">
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" value="deposit">
+                <div class="check-box"></div>
+                <span>定期存款</span>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" value="demand">
+                <div class="check-box"></div>
+                <span>活期存款</span>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" value="fund">
+                <div class="check-box"></div>
+                <span>基金</span>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" value="insurance">
+                <div class="check-box"></div>
+                <span>保险</span>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" value="wealth">
+                <div class="check-box"></div>
+                <span>银行理财</span>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" value="structured">
+                <div class="check-box"></div>
+                <span>结构性存款</span>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" value="metal">
+                <div class="check-box"></div>
+                <span>贵金属</span>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" value="trust">
+                <div class="check-box"></div>
+                <span>信托</span>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" value="bond">
+                <div class="check-box"></div>
+                <span>国债</span>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" value="none">
+                <div class="check-box"></div>
+                <span>无产品</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>做产品动机 <span class="required">*</span></label>
+            <select class="form-select" id="motive">
+              <option value="">请选择</option>
+              <option value="safe">保本安全，不亏就行</option>
+              <option value="stable">稳健增值，比存款强点</option>
+              <option value="income">追求收益，能接受一定波动</option>
+              <option value="growth">博取高收益，能承受较大波动</option>
+              <option value="protect">保障型需求（养老/教育/传承）</option>
+              <option value="follow">朋友/客户经理推荐的，跟风</option>
+              <option value="unknown">不清楚/未沟通</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>补充信息（可选）</label>
+            <textarea class="form-textarea" id="extra" placeholder="如：客户职业、家庭情况、特殊需求等..."></textarea>
+          </div>
+        </div>
+
+        <!-- Batch mode -->
+        <div id="batch-mode" style="display:none">
+          <div class="form-group">
+            <label>批量粘贴客户数据</label>
+            <textarea class="batch-input" id="batch-data" placeholder="每行一个客户，格式：&#10;资金,年龄,性别,已有产品,动机&#10;&#10;示例：&#10;50-100,45-55,女,定期存款|基金,稳健增值&#10;10-50,25-35,男,活期存款,跟风&#10;gt600,55-65,女,基金|保险|理财,保障型"></textarea>
+            <div class="batch-hint">字段用英文逗号分隔，多产品用 | 分隔。资金选项：lt10/10-50/50-100/100-300/300-600/gt600</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="analyze-btn" onclick="analyzeCustomer()">
+          开始分析
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Results -->
+  <div class="results-area" id="results-area">
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">📊</div>
+      <h3>输入客户信息，开始分析</h3>
+      <p>AI 将根据客户画像生成邀约话术、经营策略、营销话术、转介绍话术和产品匹配建议</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ Product Knowledge Base ============
+const PRODUCTS = {
+  deposit: { name: "定期存款", risk: "极低", type: "保本", minAmount: "1万起" },
+  demand: { name: "活期存款", risk: "极低", type: "保本", minAmount: "不限" },
+  fund: { name: "基金", risk: "中高", type: "净值型", minAmount: "1000起" },
+  insurance: { name: "保险", risk: "低中", type: "保障+理财", minAmount: "年缴3000起" },
+  wealth: { name: "银行理财", risk: "中低", type: "净值型", minAmount: "1万起" },
+  structured: { name: "结构性存款", risk: "中低", type: "保本+浮动", minAmount: "5万起" },
+  metal: { name: "贵金属", risk: "中高", type: "交易型", minAmount: "1克起" },
+  trust: { name: "信托", risk: "中高", type: "固定期限", minAmount: "100万起" },
+  bond: { name: "国债", risk: "极低", type: "固定收益", minAmount: "100元起" },
+};
+
+// ============ Customer Segmentation ============
+function segmentCustomer(data) {
+  const { aum, age, motive } = data;
+  let tier = "", label = "", riskLevel = "";
+
+  // AUM tier
+  if (["gt600","300-600"].includes(aum)) tier = "vip";
+  else if (["100-300"].includes(aum)) tier = "mid";
+  else if (["50-100"].includes(aum)) tier = "emerging";
+  else tier = "mass";
+
+  // Risk tolerance from motive
+  const riskMap = {
+    safe: { level: "保守型", score: 1 },
+    stable: { level: "稳健型", score: 2 },
+    income: { level: "进取型", score: 3 },
+    growth: { level: "激进型", score: 4 },
+    protect: { level: "保障型", score: 1.5 },
+    follow: { level: "待定型", score: 2 },
+    unknown: { level: "待探索", score: 1.5 },
+  };
+  const risk = riskMap[motive] || riskMap.unknown;
+  riskLevel = risk.level;
+
+  // Life stage
+  let lifeStage = "";
+  if (["lt25","25-35"].includes(age)) lifeStage = "成长期";
+  else if (age === "35-45") lifeStage = "成家立业期";
+  else if (age === "45-55") lifeStage = "财富积累期";
+  else if (age === "55-65") lifeStage = "退休准备期";
+  else lifeStage = "养老期";
+
+  // Tier label
+  const tierLabels = {
+    vip: "高净值客户", mid: "中端客户", emerging: "潜力客户", mass: "基础客户"
+  };
+  label = tierLabels[tier];
+
+  return { tier, label, riskLevel, riskScore: risk.score, lifeStage };
+}
+
+// ============ Product Matching ============
+function matchProducts(data, segment) {
+  const { aum, age, products, motive } = data;
+  const { riskScore, tier, lifeStage } = segment;
+  const hasProducts = products.filter(p => p !== "none");
+  const hasSet = new Set(hasProducts);
+
+  let recommendations = [];
+
+  // Logic: recommend what they DON'T have, matching risk level and life stage
+
+  // Insurance recommendation - nearly everyone needs it if they don't have it
+  if (!hasSet.has("insurance") && riskScore <= 3) {
+    let insuranceType = "";
+    let reason = "";
+    if (["55-65","gt65"].includes(age)) {
+      insuranceType = "年金险/增额终身寿";
+      reason = `${lifeStage}客户，年金险提供稳定现金流，增额终身寿兼顾传承。资金安全且有锁定利率优势。`;
+    } else if (["35-45","45-55"].includes(age)) {
+      insuranceType = "重疾险+增额终身寿";
+      reason = `${lifeStage}家庭责任重，重疾险对冲风险，增额终身寿锁定长期收益+教育/养老储备。`;
+    } else {
+      insuranceType = "定期寿险+重疾险";
+      reason = `年轻客户保费低杠杆高，趁健康把保障做足，同时积累现金价值。`;
+    }
+    recommendations.push({
+      name: insuranceType,
+      category: "保险",
+      reason,
+      score: riskScore <= 2 ? "高" : "中",
+    });
+  }
+
+  // Wealth management for stable types
+  if (!hasSet.has("wealth") && riskScore >= 1.5 && riskScore <= 3) {
+    recommendations.push({
+      name: "固收+银行理财",
+      category: "银行理财",
+      reason: `${segment.riskLevel}客户，固收+产品波动小、收益优于存款，是存款升级的首选。当前低利率环境下尤其适合。`,
+      score: "高",
+    });
+  }
+
+  // Structured deposit for conservative
+  if (!hasSet.has("structured") && !hasSet.has("wealth") && riskScore <= 2) {
+    recommendations.push({
+      name: "结构性存款",
+      category: "结构性存款",
+      reason: `保本+浮动收益，适合${segment.riskLevel}客户。挂钩利率/汇率/指数，有机会获得高于定存的收益，本金安全。`,
+      score: "高",
+    });
+  }
+
+  // Fund for moderate-aggressive
+  if (!hasSet.has("fund") && riskScore >= 2.5) {
+    let fundType = riskScore >= 3.5 ? "股票型/混合型基金" : "债券型/偏债混合基金";
+    recommendations.push({
+      name: fundType,
+      category: "基金",
+      reason: `${segment.riskLevel}客户可承受净值波动。${riskScore >= 3.5 ? "股票型/混合型博取超额收益" : "债基波动小，适合作为底仓配置"}。建议定投分散择时风险。`,
+      score: riskScore >= 3 ? "高" : "中",
+    });
+  }
+
+  // Bond for conservative/safe
+  if (!hasSet.has("bond") && !hasSet.has("deposit") && riskScore <= 2) {
+    recommendations.push({
+      name: "国债/储蓄国债",
+      category: "国债",
+      reason: `国家信用背书，极低风险。${segment.riskLevel}客户的首选安全资产，利息免税。`,
+      score: "中",
+    });
+  }
+
+  // Trust for VIP
+  if (tier === "vip" && !hasSet.has("trust")) {
+    recommendations.push({
+      name: "家族信托/保险金信托",
+      category: "信托",
+      reason: `高净值客户资产配置必备。实现资产隔离、定向传承、税务规划。${lifeStage}正是做传承安排的关键窗口。`,
+      score: "高",
+    });
+  }
+
+  // Metal for income/growth
+  if (!hasSet.has("metal") && riskScore >= 3) {
+    recommendations.push({
+      name: "积存金/账户贵金属",
+      category: "贵金属",
+      reason: `${segment.riskLevel}客户，黄金作为抗通胀+避险资产配置。当前地缘政治不确定性下，5-10%黄金配置是主流建议。`,
+      score: "中",
+    });
+  }
+
+  // If no products at all, start with deposit+insurance
+  if (hasProducts.length === 0 || (hasProducts.length === 1 && hasProducts[0] === "none")) {
+    recommendations = [
+      {
+        name: "定期存款+结构性存款",
+        category: "存款",
+        reason: `无产品客户首选，建立信任。从存款入手，低门槛、保本、收益确定。先用存款建立关系，再逐步引导理财。`,
+        score: "高",
+      },
+      {
+        name: "年金险/增额终身寿",
+        category: "保险",
+        reason: `${lifeStage}客户，通过保险锁定长期利率，同时建立保障基础。用"先保障后理财"的逻辑引导。`,
+        score: "高",
+      },
+    ];
+  }
+
+  return recommendations.slice(0, 4);
+}
+
+// ============ Script Generation ============
+function generateScripts(data, segment, products) {
+  const { aum, age, gender, motive, extra } = data;
+  const { label, riskLevel, lifeStage } = segment;
+  const genderTitle = gender === "female" ? "姐" : gender === "male" ? "哥" : "";
+  const ageTitle = ["55-65","gt65"].includes(age) ? (gender === "female" ? "阿姨" : "叔叔") :
+                   ["45-55"].includes(age) ? genderTitle : genderTitle;
+
+  // ---- INVITATION SCRIPT ----
+  let invite = "";
+  const topProduct = products[0];
+  const productName = topProduct ? topProduct.name.split("+")[0] : "";
+
+  if (motive === "safe" || motive === "stable") {
+    invite = `电话/微信邀约话术：\n\n"您好，X${ageTitle}！我是咱们行的理财经理小X。最近利率又有变化，我留意到您账户里有一笔资金一直放在活期/定存，现在有个保本型的产品（${productName || "结构性存款"}），收益比您现在的存款方式要好不少，而且本金完全安全。您看这周三或周四方便来网点坐坐吗？我给您详细说说，就占用您15分钟。"\n\n备选切入：\n• 产品到期提醒："您去年做的那个XX产品马上到期了，我帮您看了下现在更好的选择..."\n• 市场变化切入："最近XX政策有调整，对您的存款收益有影响，我帮您分析一下..."`;
+  } else if (motive === "income" || motive === "growth") {
+    invite = `电话/微信邀约话术：\n\n"X${ageTitle}您好！最近市场有个不错的机会窗口，${productName || "我们新上了一款偏股型产品"}，按照您之前的投资风格我觉得特别适合您。这个产品的亮点是...（具体数据）。现在正好是布局的好时机，您这周哪天方便过来聊聊？"\n\n备选切入：\n• 市场异动："最近XX板块有明显异动，我帮您分析一下是不是该调整一下配置..."\n• 新品首发："我们总行刚下了一款额度有限的产品，我第一时间想到您..."`;
+  } else if (motive === "protect") {
+    invite = `电话/微信邀约话术：\n\n"X${ageTitle}您好！咱们好久没见了。我最近在帮客户做资产体检的时候，发现您目前的配置${products.length > 0 ? "保障类的占比偏低" : "还没有做保障类配置"}。像您这个阶段（${lifeStage}），养老/传承的规划越早做越划算。我这儿有一套方案您参考一下，这周有空来网点喝杯茶聊聊吗？"\n\n备选切入：\n• 案例切入："我有个跟您情况差不多的客户，上个月做了XX配置，效果特别好..."\n• 关怀切入："最近看到XX新闻，想到您之前关注的养老话题，我帮您整理了一份方案..."`;
+  } else {
+    invite = `电话/微信邀约话术：\n\n"X${ageTitle}您好！我是咱们行的理财经理小X，好久没跟您联系了。最近行里有一波客户回馈活动（或：新产品上线），我想着第一时间通知您。您看这周哪天方便过来坐坐？我帮您做个资产体检，看看有没有更好的配置方式。"\n\n关键技巧：\n• 先用关怀破冰，不要上来就推产品\n• 给出具体时间选择（周三或周四），降低客户决策成本\n• 控制在15分钟，降低客户心理门槛`;
+  }
+
+  // ---- STRATEGY ----
+  let strategy = `经营策略（${label}·${lifeStage}·${riskLevel}）：\n\n`;
+  strategy += `【定位】`;
+  if (segment.tier === "vip") {
+    strategy += `高净值客户，重点经营对象。需要个性化服务+高频互动+情感维护。`;
+  } else if (segment.tier === "mid") {
+    strategy += `中端核心客户，是AUM增长的主力。重点做产品交叉销售，提升资产规模。`;
+  } else if (segment.tier === "emerging") {
+    strategy += `潜力客户，当前资产不高但有成长空间。培养信任，做长期经营。`;
+  } else {
+    strategy += `基础客户，先建立联系再逐步提升。用低门槛产品（存款/保险）破冰。`;
+  }
+  strategy += `\n\n【联系节奏】\n`;
+  strategy += `• 首次接触：电话/微信自我介绍+近期政策利好切入\n`;
+  strategy += `• 第2周：发送相关资讯/市场分析（建立专业形象）\n`;
+  strategy += `• 第4周：邀约到店（资产体检/新产品/市场机会）\n`;
+  strategy += `• 之后：每月至少1次触达（生日/节日/产品到期/市场异动）\n`;
+  strategy += `\n【经营重点】\n`;
+  strategy += `• 产品缺口：${products.map(p => p.name).join("、") || "暂无推荐"}\n`;
+  strategy += `• 切入方向：${motive === "protect" ? "保障为先，用保险锁定需求" : motive === "safe" ? "安全为先，用保本产品建立信任" : motive === "growth" ? "收益驱动，用浮动收益产品激发兴趣" : "先用资产体检建立信任"}\n`;
+  strategy += `• 提升路径：${segment.tier === "mass" ? "存款→结构性存款→银行理财→保险" : segment.tier === "emerging" ? "理财→基金定投→保险" : "多产品配置→资产组合优化→传承规划"}`;
+
+  // ---- SALES SCRIPT ----
+  let sales = `营销话术（针对${products[0]?.name || "推荐产品"}）：\n\n`;
+  if (products.length > 0) {
+    sales += `"${products[0].reason}"\n\n`;
+    sales += `推荐话术：\n`;
+    sales += `"我跟您说个数据您感受一下——${motive === "safe" || motive === "stable" ? "现在活期利率才0.2%，而这个产品年化能做到X%，而且本金是完全安全的。同样放一年，收益差了好几倍。" : motive === "protect" ? "按您现在的情况，如果不提前规划，未来XX年后每月可能只有X元收入。但通过这个方案，您可以锁定每月X元的稳定现金流。" : "过去三年这个品类平均年化收益X%，远超同期存款。当然有波动，但时间拉长看，收益是确定性很高的。"}\n\n`;
+    sales += `异议处理：\n`;
+    sales += `• "我再考虑考虑" → "理解，不过这个产品的额度/利率窗口期有限，要不您先少做一点试试水？不满意随时可以调整。"\n`;
+    sales += `• "风险会不会很大" → "您的顾虑很正常。这个产品${products[0].category === "保险" || products[0].category === "存款" || products[0].category === "国债" ? "是保本的" : "主要投向XX，波动控制在X%以内"}，我会根据市场情况及时提醒您调整。"\n`;
+    sales += `• "别的银行也有类似产品" → "确实有，但我们的优势是XX（综合服务/网点便利/专属顾问），而且我作为您的理财经理会持续跟踪，这是纯线上产品做不到的。"`;
+  }
+
+  // ---- REFERRAL SCRIPT ----
+  let referral = `转介绍话术：\n\n`;
+  referral += `时机：客户购买产品后1-2周（满意度最高时）或帮客户解决问题后\n\n`;
+  referral += `话术1（自然切入）：\n`;
+  referral += `"X${ageTitle}，您身边有没有朋友/同事也在关注${products[0]?.category || "理财"}这块的？最近我们行在做老客户回馈，如果您的朋友也有需要，我可以提供VIP通道，额度优先+费率优惠。"\n\n`;
+  referral += `话术2（利益驱动）：\n`;
+  referral += `"对了，跟您说个好消息，我们行现在有个老带新活动——您推荐朋友来，双方都能获得XX（积分/礼品/费率优惠）。您身边有在这方面有需求的朋友吗？"\n\n`;
+  referral += `话术3（专业推荐）：\n`;
+  referral += `"X${ageTitle}，我看您社交圈子广/人缘好，身边肯定有不少跟您一样有理财意识的朋友。如果他们有需要，随时可以让他们加我微信，我帮他们做个免费的资产体检，不买也无所谓，先了解了解。"\n\n`;
+  referral += `关键原则：\n• 不要强求，给客户一个"推荐"的理由（优惠/专业/帮忙）\n• 降低被推荐人的心理门槛（免费体检，不买也行）\n• 转介绍后第一时间联系，并提是谁推荐的`;
+
+  return { invite, strategy, sales, referral };
+}
+
+// ============ UI Logic ============
+let currentTab = "single";
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".tab-btn").forEach((btn, i) => {
+    btn.classList.toggle("active", (i === 0 && tab === "single") || (i === 1 && tab === "batch"));
+  });
+  document.getElementById("single-mode").style.display = tab === "single" ? "block" : "none";
+  document.getElementById("batch-mode").style.display = tab === "batch" ? "block" : "none";
+}
+
+function toggleCheck(el) {
+  el.classList.toggle("checked");
+  el.querySelector("input").checked = el.classList.contains("checked");
+}
+
+function getCheckedProducts() {
+  return Array.from(document.querySelectorAll("#products-group .checkbox-item.checked input"))
+    .map(i => i.value);
+}
+
+function analyzeCustomer() {
+  if (currentTab === "batch") {
+    analyzeBatch();
+    return;
+  }
+
+  const aum = document.getElementById("aum").value;
+  const age = document.getElementById("age").value;
+  const gender = document.getElementById("gender").value;
+  const motive = document.getElementById("motive").value;
+  const products = getCheckedProducts();
+  const extra = document.getElementById("extra").value;
+
+  if (!aum || !age || products.length === 0 || !motive) {
+    alert("请填写必填项：资金、年龄、已做产品、动机");
+    return;
+  }
+
+  const data = { aum, age, gender, products, motive, extra };
+  const segment = segmentCustomer(data);
+  const recs = matchProducts(data, segment);
+  const scripts = generateScripts(data, segment, recs);
+
+  renderSingleResult(data, segment, recs, scripts);
+}
+
+function renderSingleResult(data, segment, recs, scripts) {
+  const resultsArea = document.getElementById("results-area");
+  const productNames = data.products
+    .filter(p => p !== "none")
+    .map(p => PRODUCTS[p]?.name || p);
+
+  const genderText = data.gender === "male" ? "男" : data.gender === "female" ? "女" : "未知";
+  const aumText = document.getElementById("aum").selectedOptions[0]?.text || data.aum;
+  const ageText = document.getElementById("age").selectedOptions[0]?.text || data.age;
+  const motiveText = document.getElementById("motive").selectedOptions[0]?.text || data.motive;
+
+  resultsArea.innerHTML = `
+    <!-- Profile Summary -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">👤</span> 客户画像
+      </div>
+      <div class="card-body">
+        <div class="profile-bar">
+          <span class="profile-tag tag-green">${segment.label}</span>
+          <span class="profile-tag tag-blue">${segment.lifeStage}</span>
+          <span class="profile-tag tag-amber">${segment.riskLevel}</span>
+          <span class="profile-tag tag-blue">${genderText} · ${ageText}</span>
+          <span class="profile-tag tag-green">${aumText}</span>
+          ${productNames.length > 0 ? `<span class="profile-tag tag-purple">已有：${productNames.join("、")}</span>` : '<span class="profile-tag tag-red">暂无产品</span>'}
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Match -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">🎯</span> 产品匹配推荐
+      </div>
+      <div class="card-body">
+        <div class="product-grid">
+          ${recs.map(r => `
+            <div class="product-card">
+              <span class="match-score ${r.score === "高" ? "score-high" : "score-mid"}">匹配度：${r.score}</span>
+              <div class="pname">${r.name}</div>
+              <div class="preason">${r.reason}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">💬</span> 话术库
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="copy-btn" onclick="copySection('invite')">复制邀约话术</button>
+          <button class="copy-btn" onclick="copySection('all')">复制全部</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="output-block invite" id="sec-invite">
+          <div class="output-title">📞 邀约话术</div>
+          <div class="output-content">${scripts.invite}</div>
+        </div>
+        <div class="output-block strategy" id="sec-strategy">
+          <div class="output-title">📋 经营策略</div>
+          <div class="output-content">${scripts.strategy}</div>
+        </div>
+        <div class="output-block sales" id="sec-sales">
+          <div class="output-title">💰 营销话术</div>
+          <div class="output-content">${scripts.sales}</div>
+        </div>
+        <div class="output-block referral" id="sec-referral">
+          <div class="output-title">🔗 转介绍话术</div>
+          <div class="output-content">${scripts.referral}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function copySection(section) {
+  const resultsArea = document.getElementById("results-area");
+  let text = "";
+  if (section === "invite") {
+    text = resultsArea.querySelector("#sec-invite .output-content")?.innerText || "";
+  } else {
+    text = resultsArea.querySelector(".card-body")?.innerText || "";
+  }
+  navigator.clipboard.writeText(text).then(() => {
+    // brief feedback
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = "已复制 ✓";
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+
+function analyzeBatch() {
+  const raw = document.getElementById("batch-data").value.trim();
+  if (!raw) { alert("请粘贴客户数据"); return; }
+
+  const lines = raw.split("\n").filter(l => l.trim());
+  const results = [];
+
+  for (const line of lines) {
+    const parts = line.split(",").map(s => s.trim());
+    if (parts.length < 5) continue;
+
+    const data = {
+      aum: parts[0],
+      age: parts[1],
+      gender: parts[2] === "男" ? "male" : parts[2] === "女" ? "female" : "unknown",
+      products: parts[3].split("|").map(p => p.trim()),
+      motive: parts[4],
+      extra: parts[5] || "",
+    };
+
+    const segment = segmentCustomer(data);
+    const recs = matchProducts(data, segment);
+    const scripts = generateScripts(data, segment, recs);
+    results.push({ data, segment, recs, scripts });
+  }
+
+  renderBatchResult(results);
+}
+
+function renderBatchResult(results) {
+  const resultsArea = document.getElementById("results-area");
+  let html = `
+    <div class="card">
+      <div class="card-header">
+        <span class="icon">📊</span> 批量分析结果（${results.length}位客户）
+      </div>
+      <div class="card-body" style="padding:0;overflow-x:auto">
+        <table class="batch-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>客户画像</th>
+              <th>风险类型</th>
+              <th>推荐产品</th>
+              <th>邀约话术（点击展开）</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+  `;
+
+  results.forEach((r, i) => {
+    const productNames = r.data.products
+      .filter(p => p !== "none")
+      .map(p => PRODUCTS[p]?.name || p);
+    const aumLabels = {"lt10":"10万以下","10-50":"10-50万","50-100":"50-100万","100-300":"100-300万","300-600":"300-600万","gt600":"600万+"};
+    const ageLabels = {"lt25":"<25","25-35":"25-35","35-45":"35-45","45-55":"45-55","55-65":"55-65","gt65":"65+"};
+    const aumText = aumLabels[r.data.aum] || r.data.aum;
+    const ageText = ageLabels[r.data.age] || r.data.age;
+    const genderText = r.data.gender === "male" ? "男" : r.data.gender === "female" ? "女" : "?";
+
+    html += `
+      <tr>
+        <td>${i + 1}</td>
+        <td>
+          <span class="profile-tag tag-green" style="font-size:12px">${r.segment.label}</span><br>
+          <span style="font-size:12px;color:#6b7280">${genderText}·${ageText}·${aumText}</span>
+          ${productNames.length > 0 ? `<br><span style="font-size:11px;color:#9333ea">已有：${productNames.join("、")}</span>` : ""}
+        </td>
+        <td><span class="profile-tag tag-amber" style="font-size:12px">${r.segment.riskLevel}</span><br><span style="font-size:12px;color:#6b7280">${r.segment.lifeStage}</span></td>
+        <td style="max-width:200px">
+          ${r.recs.map(rec => `<div style="margin-bottom:4px"><span style="color:var(--primary);font-weight:600;font-size:13px">${rec.name}</span><span class="match-score ${rec.score === "高" ? "score-high" : "score-mid"}" style="font-size:10px">${rec.score}</span></div>`).join("")}
+        </td>
+        <td style="max-width:350px">
+          <div style="font-size:12px;color:#374151;max-height:80px;overflow-y:auto;line-height:1.7">${r.scripts.invite.replace(/\n/g, "<br>")}</div>
+        </td>
+        <td>
+          <button class="copy-btn" onclick="copyText(\`${r.scripts.invite.replace(/`/g, "'").replace(/\n/g, "\\n")}\`)">复制话术</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  html += `</tbody></table></div></div>`;
+  resultsArea.innerHTML = html;
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text.replace(/\\n/g, "\n")).then(() => {
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = "已复制 ✓";
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+</script>
+</body>
+</html>
